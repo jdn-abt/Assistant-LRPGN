@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rédaction de Procès-Verbaux</title>
+<style>
+  :root {
+    --primary: #1b365d;
+    --primary-light: #2b548f;
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #0969da;
+    --success: #1a7f37;
+    --warning: #9a6700;
+    --danger: #cf222e;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* Barre de navigation */
+  header.topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .nav-tabs button {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .nav-tabs button.active, .nav-tabs button:hover {
+    background: #fff;
+    color: var(--primary);
+  }
+
+  main.container {
+    max-width: 1080px;
+    margin: 1.25rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--primary);
+    border-bottom: 2px solid var(--bg);
+    padding-bottom: 0.5rem;
+  }
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    color: var(--primary);
+  }
+
+  /* Grilles de choix PV */
+  .pv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .pv-choice {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    background: #fafbfc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .pv-choice h4 {
+    margin: 0;
+    color: var(--primary);
+    font-size: 1rem;
+  }
+  .pv-choice p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* Boutons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn:hover { background: #f6f8fa; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+  .btn-success:hover { opacity: 0.92; }
+  .btn-danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: #ffebe9; }
+  .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.82rem; }
+
+  /* Formulaires */
+  .form-section {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #fcfcfd;
+  }
+  .form-section-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-transform: uppercase;
+    color: var(--primary);
+    background: #e9eef5;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin: -1rem -1rem 0.9rem -1rem;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+  }
+  input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  textarea {
+    min-height: 85px;
+    resize: vertical;
+  }
+  .helper {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .checkbox-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    margin-bottom: 0.65rem;
+    cursor: pointer;
+  }
+  .checkbox-card input { margin-top: 0.2rem; width: auto; }
+  .conditional-box {
+    margin-left: 1.5rem;
+    padding: 0.75rem;
+    border-left: 3px solid var(--accent);
+    background: #f0f6fc;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 0.85rem;
+    display: none;
+  }
+  .conditional-box.visible { display: block; }
+
+  /* Tableaux archives / brouillons */
+  table.list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  table.list-table th, table.list-table td {
+    text-align: left;
+    padding: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  table.list-table th {
+    background: #f6f8fa;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .badge-draft { background: #fff8c5; color: var(--warning); border: 1px solid #d4a72c; }
+  .badge-final { background: #dafbe1; color: var(--success); border: 1px solid #4ac26b; }
+
+  /* Barre d'actions éditeur */
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: flex-end;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* =========================================================
+     MISE EN PAGE APERÇU & IMPRESSION PDF (FORMAT A4)
+     ========================================================= */
+  .preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .pv-paper {
+    background: #fff;
+    color: #000;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm 14mm;
+    border: 1px solid #bbb;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.38;
+  }
+  .pv-header-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+  .pv-header-table td {
+    vertical-align: top;
+  }
+  .pv-unit-box {
+    width: 42%;
+    border: 1px solid #000;
+    padding: 4px 6px;
+    font-size: 9.5pt;
+  }
+  .pv-unit-title {
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 1px solid #000;
+    margin: -4px -6px 4px -6px;
+    padding: 2px 4px;
+    font-size: 9.5pt;
+  }
+  .pv-meta-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4px;
+    font-size: 8.5pt;
+  }
+  .pv-meta-grid td {
+    border: 1px solid #000;
+    padding: 2px 4px;
+    text-align: center;
+  }
+  .pv-meta-label {
+    font-style: italic;
+    font-size: 7.5pt;
+    display: block;
+  }
+  .pv-title-box {
+    width: 58%;
+    padding-left: 12px;
+  }
+  .pv-doc-type {
+    font-weight: bold;
+    font-size: 11pt;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .pv-pieces-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .pv-small-box {
+    border: 1px solid #000;
+    padding: 2px 8px;
+    text-align: center;
+    font-size: 8.5pt;
+    min-width: 72px;
+  }
+  .pv-bandeau {
+    background: #e2e2e2;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+    text-align: center;
+    font-weight: bold;
+    font-size: 10pt;
+    padding: 3px 6px;
+    margin: 10px 0 6px 0;
+    text-transform: uppercase;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pv-paragraph {
+    margin: 5px 0;
+    text-align: justify;
+    white-space: pre-line;
+  }
+  .pv-indent {
+    padding-left: 14px;
+  }
+  .pv-identity-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0;
+    font-size: 9.5pt;
+  }
+  .pv-identity-table th {
+    background: #e2e2e2;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+    padding: 3px;
+    text-align: center;
+    font-size: 9.5pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pv-identity-table td {
+    border-bottom: 1px solid #777;
+    padding: 3px 5px;
+    vertical-align: top;
+  }
+  .id-lbl {
+    font-style: italic;
+    font-size: 8pt;
+    color: #222;
+    display: block;
+  }
+  .id-val {
+    font-weight: bold;
+  }
+  .pv-signature {
+    margin-top: 14px;
+    text-align: center;
+  }
+  .pv-signature-role {
+    font-weight: bold;
+    text-decoration: underline;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 820px) {
+    .pv-paper {
+      width: 100%;
+      min-height: auto;
+      padding: 1rem;
+    }
+  }
+
+  /* Règles d'impression PDF */
+  @media print {
+    body { background: #fff; }
+    header.topbar, .preview-toolbar, .no-print { display: none !important; }
+    main.container { margin: 0; padding: 0; max-width: 100%; }
+    .pv-paper {
+      width: 100%;
+      min-height: auto;
+      border: none;
+      box-shadow: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="brand">Rédaction de Procès-Verbaux</div>
+  <nav class="nav-tabs">
+    <button id="tab-home" class="active" onclick="switchView('home')">Accueil &amp; Archives</button>
+    <button id="tab-editor" onclick="switchView('editor')">Rédaction PV</button>
+    <button id="tab-preview" onclick="switchView('preview')">Aperçu / PDF</button>
+    <button id="tab-settings" onclick="switchView('settings')">Paramétrage</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- =========================================================
+       1. PAGE DE GARDE / ACCUEIL & ARCHIVES
+       ========================================================= -->
+  <section id="view-home" class="view active">
+    <div class="card">
+      <h2>Nouveau Procès-Verbal</h2>
+      <p class="helper" style="margin-bottom: 1rem;">Sélectionnez le modèle de procès-verbal à rédiger. Les informations du rédacteur et de l'unité sont chargées depuis l'onglet <strong>Paramétrage</strong>.</p>
+      <div class="pv-grid">
+        <div class="pv-choice">
+          <div>
+            <h4>1. PV d'interpellation et de mise à disposition</h4>
+            <p>Article 73 CPP — Constatation d'infraction flagrante, identité complète de la personne mise en cause, fouille de sûreté et conduite devant l'OPJ.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startNewPV('interpellation')">Rédiger ce PV</button>
+        </div>
+
+        <div class="pv-choice">
+          <div>
+            <h4>2. PV de transport, constatations et mesures prises — Interpellation</h4>
+            <p>Enquête de flagrance (art. 16 à 19, 53 à 67 CPP) — Saisine, arrivée sur les lieux, mesures prises, état des lieux, corps du délit avec interpellation.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startNewPV('transport_interp')">Rédiger ce PV</button>
+        </div>
+
+        <div class="pv-choice">
+          <div>
+            <h4>3. PV de transport, constatations et mesures prises — Constatations</h4>
+            <p>Enquête de flagrance — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startNewPV('transport_constat')">Rédiger ce PV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Brouillons &amp; Procès-Verbaux archivés</h2>
+      <div id="saved-list-container"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. ÉDITEUR DE PV (RUBRIQUES & CHAMPS CONDITIONNELS)
+       ========================================================= -->
+  <section id="view-editor" class="view">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <h2 id="editor-heading" style="border:none; margin:0; padding:0;">Rédaction du PV</h2>
+        <span id="editor-status-badge" class="badge badge-draft">Nouveau</span>
+      </div>
+
+      <form id="pv-form" onsubmit="event.preventDefault();">
+        <input type="hidden" id="pv-id">
+        <input type="hidden" id="pv-type">
+
+        <!-- Cartouche administratif -->
+        <div class="form-section">
+          <div class="form-section-title">Cartouche &amp; Rédacteur</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-num-pv">Nmr P.V.</label>
+              <input type="text" id="f-num-pv" placeholder="Ex : 00124 ou -">
+            </div>
+            <div class="form-group">
+              <label for="f-annee">Année</label>
+              <input type="number" id="f-annee" value="2026">
+            </div>
+            <div class="form-group">
+              <label for="f-dossier-justice">Nmr dossier justice</label>
+              <input type="text" id="f-dossier-justice" placeholder="Optionnel">
+            </div>
+            <div class="form-group">
+              <label for="f-num-piece">Nmr pièce</label>
+              <input type="text" id="f-num-piece" placeholder="Ex : 1">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-date-redac">Date de rédaction</label>
+              <input type="date" id="f-date-redac">
+            </div>
+            <div class="form-group">
+              <label for="f-heure-redac">Heure de rédaction</label>
+              <input type="time" id="f-heure-redac">
+            </div>
+            <div class="form-group">
+              <label for="f-redacteur">Rédacteur (Grade Prénom NOM)</label>
+              <input type="text" id="f-redacteur" placeholder="Ex : Gendarme Jean DUPONT">
+            </div>
+            <div class="form-group" id="group-lieu-redac">
+              <label for="f-lieu-redac">Lieu de rédaction</label>
+              <input type="text" id="f-lieu-redac" placeholder="Ex : au bureau de notre unité à LA ROCHE SUR YON">
+            </div>
+          </div>
+        </div>
+
+        <!-- Saisine et Faits -->
+        <div class="form-section">
+          <div class="form-section-title">Saisine &amp; Faits</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-saisine-type">Mode de saisine</label>
+              <select id="f-saisine-type" onchange="updateFormVisibility()">
+                <option value="corg">Engagement CORG</option>
+                <option value="initiative">D'initiative</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-date-faits">Date des faits / engagement</label>
+              <input type="date" id="f-date-faits">
+            </div>
+            <div class="form-group">
+              <label for="f-heure-faits">Heure des faits / engagement</label>
+              <input type="time" id="f-heure-faits">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-infraction">Type d'intervention / Infraction</label>
+              <input type="text" id="f-infraction" placeholder="Ex : vol par effraction, violences volontaires...">
+            </div>
+            <div class="form-group">
+              <label for="f-adresse-faits">Adresse précise de l'intervention / arrestation</label>
+              <input type="text" id="f-adresse-faits" placeholder="Numéro, rue, commune">
+            </div>
+          </div>
+
+          <div class="form-group" id="group-saisine-details">
+            <label for="f-saisine-details">Éléments importants de l'engagement (optionnel)</label>
+            <textarea id="f-saisine-details" placeholder="Préciser, le cas échéant, les éléments importants de l'engagement..."></textarea>
+          </div>
+        </div>
+
+        <!-- Cases à cocher conditionnelles -->
+        <div class="form-section">
+          <div class="form-section-title">Diligences &amp; Comptes-rendus rapides</div>
+
+          <label class="checkbox-card">
+            <input type="checkbox" id="f-check-photos">
+            <div>
+              <strong>Prises de vues photographiques effectuées</strong>
+              <div class="helper">Intègre automatiquement la mention des prises de vues dans les constatations / mesures prises.</div>
+            </div>
+          </label>
+
+          <label class="checkbox-card">
+            <input type="checkbox" id="f-check-opj" onchange="updateFormVisibility()">
+            <div>
+              <strong>OPJ-TC ou gradé de permanence avisé</strong>
+              <div class="helper">Cochez pour préciser l'heure de l'avis et l'unité territorialement compétente.</div>
+            </div>
+          </label>
+
+          <div id="cond-opj-box" class="conditional-box">
+            <div class="form-row" style="margin-bottom:0;">
+              <div class="form-group">
+                <label for="f-opj-heure">Heure de l'avis</label>
+                <input type="time" id="f-opj-heure">
+              </div>
+              <div class="form-group">
+                <label for="f-opj-unite">Unité concernée (OPJ-TC / Permanence)</label>
+                <select id="f-opj-unite"></select>
+              </div>
+              <div class="form-group">
+                <label for="f-opj-decision">Décision / Consignes reçues</label>
+                <input type="text" id="f-opj-decision" placeholder="Ex : placement en GAV, transport sur les lieux...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             BLOC SPÉCIFIQUE PV 1 : INTERPELLATION ET MISE À DISPOSITION
+             ===================================================== -->
+        <div id="block-pv1" style="display:none;">
+          <div class="form-section">
+            <div class="form-section-title">Identité de la personne mise en cause</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="id-sexe">Sexe</label>
+                <select id="id-sexe">
+                  <option value="M">M</option>
+                  <option value="F">F</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="id-nom">Nom</label>
+                <input type="text" id="id-nom" style="text-transform:uppercase;">
+              </div>
+              <div class="form-group">
+                <label for="id-prenom">Prénom</label>
+                <input type="text" id="id-prenom">
+              </div>
+              <div class="form-group">
+                <label for="id-situation">Situation de famille</label>
+                <select id="id-situation">
+                  <option value="Célibataire">Célibataire</option>
+                  <option value="Marié(e)">Marié(e)</option>
+                  <option value="Pacsé(e)">Pacsé(e)</option>
+                  <option value="Divorcé(e)">Divorcé(e)</option>
+                  <option value="Veuf(ve)">Veuf(ve)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="id-validite">Validité état-civil</label>
+                <select id="id-validite">
+                  <option value="Identité déclarée">Identité déclarée</option>
+                  <option value="Identité vérifiée (CNI)">Identité vérifiée (CNI)</option>
+                  <option value="Identité vérifiée (Passeport)">Identité vérifiée (Passeport)</option>
+                  <option value="Identité vérifiée (Permis de conduire)">Identité vérifiée (Permis de conduire)</option>
+                  <option value="Identité vérifiée (Titre de séjour)">Identité vérifiée (Titre de séjour)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="id-ddn">Date de naissance</label>
+                <input type="date" id="id-ddn">
+              </div>
+              <div class="form-group">
+                <label for="id-lieu-naiss">Commune naissance et Code Postal</label>
+                <input type="text" id="id-lieu-naiss" placeholder="Ex : LA ROCHE SUR YON 85000">
+              </div>
+              <div class="form-group">
+                <label for="id-pays-naiss">Pays &amp; Code INSEE</label>
+                <input type="text" id="id-pays-naiss" value="France - 85191">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="id-pere">Fils/Fille de (NOM Prénom père)</label>
+                <input type="text" id="id-pere">
+              </div>
+              <div class="form-group">
+                <label for="id-mere">Et de (NOM Prénom mère)</label>
+                <input type="text" id="id-mere">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="id-adresse">Adresse</label>
+                <input type="text" id="id-adresse">
+              </div>
+              <div class="form-group">
+                <label for="id-commune-res">Commune résidence et CP</label>
+                <input type="text" id="id-commune-res" placeholder="Ex : LA ROCHE SUR YON 85000">
+              </div>
+              <div class="form-group">
+                <label for="id-pays-res">Pays &amp; INSEE résidence</label>
+                <input type="text" id="id-pays-res" value="France - 85191">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="id-tel">N° téléphone / portable</label>
+                <input type="text" id="id-tel">
+              </div>
+              <div class="form-group">
+                <label for="id-profession">Profession</label>
+                <input type="text" id="id-profession" value="SANS PROFESSION">
+              </div>
+              <div class="form-group">
+                <label for="id-nationalite">Nationalité</label>
+                <input type="text" id="id-nationalite" value="Française">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="id-email">E-mail</label>
+                <input type="text" id="id-email">
+              </div>
+              <div class="form-group">
+                <label for="id-portalis">Consentement Portalis</label>
+                <select id="id-portalis">
+                  <option value="non">non</option>
+                  <option value="oui">oui</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Raisons de l'interpellation &amp; Conduite devant l'OPJ</div>
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label for="pv1-raisons">Description des raisons et conditions de l'interpellation + état physique de la personne</label>
+              <textarea id="pv1-raisons" placeholder="- Description des raisons et conditions de l'interpellation&#10;- Description de l'état physique de la personne (absence de traces apparentes de coups ou blessures, ne se plaint de rien...)"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pv1-date-opj">Date présentation OPJ</label>
+                <input type="date" id="pv1-date-opj">
+              </div>
+              <div class="form-group">
+                <label for="pv1-heure-opj">Heure présentation OPJ</label>
+                <input type="time" id="pv1-heure-opj">
+              </div>
+              <div class="form-group">
+                <label for="pv1-opj-nom">Grade Prénom NOM de l'OPJ</label>
+                <input type="text" id="pv1-opj-nom" placeholder="Ex : Maréchal des logis-chef MARTIN">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pv1-opj-unite">Unité de l'OPJ</label>
+                <input type="text" id="pv1-opj-unite" placeholder="Ex : BTA LA ROCHE SUR YON">
+              </div>
+              <div class="form-group">
+                <label for="pv1-opj-commune">Commune de compétence</label>
+                <input type="text" id="pv1-opj-commune" value="LA ROCHE SUR YON 85000">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             BLOC SPÉCIFIQUE PV 2 & PV 3 : TRANSPORT ET CONSTATATIONS
+             ===================================================== -->
+        <div id="block-transport" style="display:none;">
+          <div class="form-section">
+            <div class="form-section-title">Situation à l'arrivée des enquêteurs</div>
+            <div class="form-group">
+              <label for="tr-arrivee">Heure d'arrivée, personnes présentes, dispositions prises avant l'arrivée, premiers renseignements</label>
+              <textarea id="tr-arrivee" placeholder="- Date et heure d'arrivée sur les lieux :&#10;- Personnes présentes (témoin, victime, suspect...) :&#10;- Dispositions prises avant l'arrivée (secours, préservation des indices, interpellation...) :&#10;- Premiers renseignements recueillis :"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Mesures prises</div>
+            <div class="form-group">
+              <label id="lbl-tr-mesures" for="tr-mesures">Bouclage / Gel des lieux, autorités informées, contrôles d'identité, art. 61 al.1 CPP, enquête de voisinage</label>
+              <textarea id="tr-mesures" placeholder="- Mise en place d'un bouclage / Gel des lieux :&#10;- Information des autorités concernées et demandes de renfort éventuels :&#10;- Contrôles ou vérifications d'identité :&#10;- Défense expresse de s'éloigner (art. 61 al.1 CPP) :&#10;- Enquête de voisinage :"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">État des lieux</div>
+            <div class="form-group">
+              <label for="tr-etat-lieux">Situation générale et description des lieux de l'infraction</label>
+              <textarea id="tr-etat-lieux" placeholder="- Situation générale des lieux (emplacement, zone résidentielle, commerciale, industrielle...) :&#10;- Description détaillée des lieux de l'infraction :"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Corps du délit</div>
+            <div class="form-group">
+              <label id="lbl-tr-corps" for="tr-corps">Description de la scène, interpellation ou pièces à conviction / saisies / PTS</label>
+              <textarea id="tr-corps" style="min-height:110px;"></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Mesures diverses &amp; Clôture</div>
+            <div class="form-group" style="margin-bottom:0.85rem;">
+              <label for="tr-diverses">Destination de la personne interpellée, convocations victime/témoins, présence maire/adjoint</label>
+              <textarea id="tr-diverses" placeholder="- Destination donnée à la personne interpellée :&#10;- Convocation de la victime, des témoins pour audition :&#10;- Présence éventuelle du maire (ou adjoint) :"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tr-date-fin">Date fin des constatations</label>
+                <input type="date" id="tr-date-fin">
+              </div>
+              <div class="form-group">
+                <label for="tr-heure-fin">Heure fin des constatations</label>
+                <input type="time" id="tr-heure-fin">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn" onclick="switchView('home')">Annuler</button>
+          <button type="button" class="btn" onclick="savePV('draft')">Enregistrer pour finir plus tard</button>
+          <button type="button" class="btn btn-primary" onclick="saveAndPreview()">Visualiser le PV &amp; PDF</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. APERÇU & EXTRACTION PDF
+       ========================================================= -->
+  <section id="view-preview" class="view">
+    <div class="preview-toolbar no-print">
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button class="btn" onclick="switchView('editor')">Modifier le PV</button>
+        <button class="btn" onclick="savePV('draft')">Enregistrer brouillon</button>
+        <button class="btn btn-success" onclick="savePV('final')">Archiver comme terminé</button>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="window.print()">Imprimer / Extraire en PDF</button>
+      </div>
+    </div>
+
+    <div id="pv-render-target" class="pv-paper">
+      <p style="color:#666; text-align:center;">Aucun procès-verbal sélectionné. Créez ou ouvrez un PV depuis l'accueil.</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. PARAMÉTRAGE UTILISATEUR
+       ========================================================= -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2>Paramétrage du rédacteur et de l'unité</h2>
+      <p class="helper" style="margin-bottom:1rem;">Ces informations sont sauvegardées sur votre appareil et pré-remplissent automatiquement chaque nouveau procès-verbal.</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cfg-grade">Grade</label>
+          <input type="text" id="cfg-grade" placeholder="Ex : Gendarme">
+        </div>
+        <div class="form-group">
+          <label for="cfg-prenom">Prénom</label>
+          <input type="text" id="cfg-prenom" placeholder="Ex : Jean">
+        </div>
+        <div class="form-group">
+          <label for="cfg-nom">NOM</label>
+          <input type="text" id="cfg-nom" placeholder="Ex : DUPONT">
+        </div>
+        <div class="form-group">
+          <label for="cfg-qualite">Qualité judiciaire par défaut</label>
+          <select id="cfg-qualite">
+            <option value="Agent de Police Judiciaire">Agent de Police Judiciaire (APJ)</option>
+            <option value="Officier de Police Judiciaire">Officier de Police Judiciaire (OPJ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cfg-compagnie">Compagnie / Groupement</label>
+          <input type="text" id="cfg-compagnie" placeholder="Ex : Compagnie de Gendarmerie Départementale de LA ROCHE SUR YON">
+        </div>
+        <div class="form-group">
+          <label for="cfg-unite">Unité d'affectation</label>
+          <input type="text" id="cfg-unite" placeholder="Ex : PSIG LA ROCHE SUR YON">
+        </div>
+        <div class="form-group">
+          <label for="cfg-residence">Lieu de résidence / Commune CP</label>
+          <input type="text" id="cfg-residence" placeholder="Ex : LA ROCHE SUR YON 85000">
+        </div>
+        <div class="form-group">
+          <label for="cfg-code-unite">Code unité</label>
+          <input type="text" id="cfg-code-unite" placeholder="Ex : 09741">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:0.5rem;">
+        <label for="cfg-unites-tc">Listing des unités TC de la circonscription (une unité par ligne)</label>
+        <textarea id="cfg-unites-tc" style="min-height:130px;"></textarea>
+        <span class="helper">Cette liste alimentera le menu déroulant lors de l'avis à l'OPJ-TC ou gradé de permanence.</span>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="saveSettings()">Enregistrer les paramètres</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const STORAGE_SETTINGS = 'gnd_pv_settings_v1';
+  const STORAGE_RECORDS  = 'gnd_pv_records_v1';
+
+  const DEFAULT_SETTINGS = {
+    grade: 'Gendarme',
+    prenom: '',
+    nom: '',
+    qualite: 'Agent de Police Judiciaire',
+    compagnie: 'Compagnie de Gendarmerie Départementale de LA ROCHE SUR YON',
+    unite: 'PSIG LA ROCHE SUR YON',
+    residence: 'LA ROCHE SUR YON 85000',
+    codeUnite: '09741',
+    unitesTC: [
+      'BTA LA ROCHE SUR YON',
+      'BTA AUBIGNY-LES CLOUZEAUX',
+      'BTA LE POIRÉ-SUR-VIE',
+      'BTA AIZENAY',
+      'BTA ESSARTS-EN-BOCAGE',
+      'BTA MAREUIL-SUR-LAY-DISSAIS',
+      'BTA CHANTONNAY',
+      'BR LA ROCHE SUR YON'
+    ].join('\n')
+  };
+
+  let currentPV = null;
+
+  /* ---------------- INITIALISATION ---------------- */
+  window.addEventListener('DOMContentLoaded', () => {
+    loadSettingsToForm();
+    renderSavedList();
+  });
+
+  function getSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SETTINGS);
+      return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+    } catch (e) {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  function loadSettingsToForm() {
+    const s = getSettings();
+    document.getElementById('cfg-grade').value = s.grade;
+    document.getElementById('cfg-prenom').value = s.prenom;
+    document.getElementById('cfg-nom').value = s.nom;
+    document.getElementById('cfg-qualite').value = s.qualite;
+    document.getElementById('cfg-compagnie').value = s.compagnie;
+    document.getElementById('cfg-unite').value = s.unite;
+    document.getElementById('cfg-residence').value = s.residence;
+    document.getElementById('cfg-code-unite').value = s.codeUnite;
+    document.getElementById('cfg-unites-tc').value = s.unitesTC;
+    populateUnitesDropdown();
+  }
+
+  function saveSettings() {
+    const s = {
+      grade: document.getElementById('cfg-grade').value.trim(),
+      prenom: document.getElementById('cfg-prenom').value.trim(),
+      nom: document.getElementById('cfg-nom').value.trim().toUpperCase(),
+      qualite: document.getElementById('cfg-qualite').value,
+      compagnie: document.getElementById('cfg-compagnie').value.trim(),
+      unite: document.getElementById('cfg-unite').value.trim(),
+      residence: document.getElementById('cfg-residence').value.trim(),
+      codeUnite: document.getElementById('cfg-code-unite').value.trim(),
+      unitesTC: document.getElementById('cfg-unites-tc').value
+    };
+    localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s));
+    populateUnitesDropdown();
+    alert('Paramètres enregistrés avec succès.');
+  }
+
+  function populateUnitesDropdown() {
+    const s = getSettings();
+    const select = document.getElementById('f-opj-unite');
+    const lines = s.unitesTC.split('\n').map(l => l.trim()).filter(Boolean);
+    select.innerHTML = lines.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+  }
+
+  /* ---------------- NAVIGATION ---------------- */
+  function switchView(viewName) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.add('active');
+    const tab = document.getElementById('tab-' + viewName);
+    if (tab) tab.classList.add('active');
+
+    if (viewName === 'home') renderSavedList();
+    if (viewName === 'preview' && currentPV) renderPVDocument(currentPV);
+  }
+
+  /* ---------------- NOUVEAU PV / ÉDITION ---------------- */
+  function getTodayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+  function getNowTime() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function startNewPV(type) {
+    const s = getSettings();
+    const redacteur = [s.grade, s.prenom, s.nom].filter(Boolean).join(' ');
+    const today = getTodayISO();
+    const now = getNowTime();
+
+    const data = {
+      id: 'pv_' + Date.now(),
+      type: type,
+      status: 'draft',
+      updatedAt: new Date().toISOString(),
+      numPv: '-',
+      annee: new Date().getFullYear(),
+      dossierJustice: '',
+      numPiece: '',
+      dateRedac: today,
+      heureRedac: now,
+      redacteur: redacteur,
+      lieuRedac: 'au bureau de notre unité à ' + s.residence,
+      saisineType: 'corg',
+      dateFaits: today,
+      heureFaits: now,
+      infraction: '',
+      adresseFaits: '',
+      saisineDetails: '',
+      checkPhotos: false,
+      checkOpj: false,
+      opjHeure: now,
+      opjUnite: '',
+      opjDecision: '',
+      // PV 1
+      idSexe: 'M',
+      idNom: '',
+      idPrenom: '',
+      idSituation: 'Célibataire',
+      idValidite: 'Identité déclarée',
+      idDdn: '',
+      idLieuNaiss: '',
+      idPaysNaiss: 'France - ',
+      idPere: '',
+      idMere: '',
+      idAdresse: '',
+      idCommuneRes: s.residence,
+      idPaysRes: 'France - 85191',
+      idTel: '',
+      idProfession: 'SANS PROFESSION',
+      idNationalite: 'Française',
+      idEmail: '',
+      idPortalis: 'non',
+      pv1Raisons: '',
+      pv1DateOpj: today,
+      pv1HeureOpj: now,
+      pv1OpjNom: '',
+      pv1OpjUnite: '',
+      pv1OpjCommune: s.residence,
+      // PV 2 & 3
+      trArrivee: '',
+      trMesures: '',
+      trEtatLieux: '',
+      trCorps: type === 'transport_interp'
+        ? '- Description de la scène :\n- Description des raisons et conditions de l\'interpellation :\n- Date, heure et adresse précise de l\'arrestation :\n- Identité complète de la personne interpellée :\n- Description de l\'état physique de la personne :'
+        : '- Description de la scène et des pièces à conviction :\n- Mention des saisies éventuellement effectuées :\n- Mention des opérations de PTS éventuellement effectuées :',
+      trDiverses: type === 'transport_interp'
+        ? '- Destination donnée à la personne interpellée : transport immédiat à l\'OPJ-TC pour notification des droits\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :'
+        : '- Destination donnée à la personne interpellée :\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :',
+      trDateFin: today,
+      trHeureFin: now
+    };
+
+    loadPVIntoEditor(data);
+    switchView('editor');
+  }
+
+  function loadPVIntoEditor(data) {
+    currentPV = data;
+    populateUnitesDropdown();
+
+    const titles = {
+      interpellation: '1. PV d\'interpellation et de mise à disposition',
+      transport_interp: '2. PV de transport, constatations et mesures prises — Interpellation',
+      transport_constat: '3. PV de transport, constatations et mesures prises — Constatations'
+    };
+    document.getElementById('editor-heading').textContent = titles[data.type] || 'Rédaction du PV';
+    const badge = document.getElementById('editor-status-badge');
+    badge.textContent = data.status === 'final' ? 'Archivé (terminé)' : 'Brouillon';
+    badge.className = 'badge ' + (data.status === 'final' ? 'badge-final' : 'badge-draft');
+
+    document.getElementById('pv-id').value = data.id;
+    document.getElementById('pv-type').value = data.type;
+    document.getElementById('f-num-pv').value = data.numPv;
+    document.getElementById('f-annee').value = data.annee;
+    document.getElementById('f-dossier-justice').value = data.dossierJustice;
+    document.getElementById('f-num-piece').value = data.numPiece;
+    document.getElementById('f-date-redac').value = data.dateRedac;
+    document.getElementById('f-heure-redac').value = data.heureRedac;
+    document.getElementById('f-redacteur').value = data.redacteur;
+    document.getElementById('f-lieu-redac').value = data.lieuRedac;
+
+    document.getElementById('f-saisine-type').value = data.saisineType;
+    document.getElementById('f-date-faits').value = data.dateFaits;
+    document.getElementById('f-heure-faits').value = data.heureFaits;
+    document.getElementById('f-infraction').value = data.infraction;
+    document.getElementById('f-adresse-faits').value = data.adresseFaits;
+    document.getElementById('f-saisine-details').value = data.saisineDetails;
+
+    document.getElementById('f-check-photos').checked = !!data.checkPhotos;
+    document.getElementById('f-check-opj').checked = !!data.checkOpj;
+    document.getElementById('f-opj-heure').value = data.opjHeure || '';
+    if (data.opjUnite) document.getElementById('f-opj-unite').value = data.opjUnite;
+    document.getElementById('f-opj-decision').value = data.opjDecision || '';
+
+    // PV 1
+    document.getElementById('id-sexe').value = data.idSexe;
+    document.getElementById('id-nom').value = data.idNom;
+    document.getElementById('id-prenom').value = data.idPrenom;
+    document.getElementById('id-situation').value = data.idSituation;
+    document.getElementById('id-validite').value = data.idValidite;
+    document.getElementById('id-ddn').value = data.idDdn;
+    document.getElementById('id-lieu-naiss').value = data.idLieuNaiss;
+    document.getElementById('id-pays-naiss').value = data.idPaysNaiss;
+    document.getElementById('id-pere').value = data.idPere;
+    document.getElementById('id-mere').value = data.idMere;
+    document.getElementById('id-adresse').value = data.idAdresse;
+    document.getElementById('id-commune-res').value = data.idCommuneRes;
+    document.getElementById('id-pays-res').value = data.idPaysRes;
+    document.getElementById('id-tel').value = data.idTel;
+    document.getElementById('id-profession').value = data.idProfession;
+    document.getElementById('id-nationalite').value = data.idNationalite;
+    document.getElementById('id-email').value = data.idEmail;
+    document.getElementById('id-portalis').value = data.idPortalis;
+    document.getElementById('pv1-raisons').value = data.pv1Raisons;
+    document.getElementById('pv1-date-opj').value = data.pv1DateOpj;
+    document.getElementById('pv1-heure-opj').value = data.pv1HeureOpj;
+    document.getElementById('pv1-opj-nom').value = data.pv1OpjNom;
+    document.getElementById('pv1-opj-unite').value = data.pv1OpjUnite;
+    document.getElementById('pv1-opj-commune').value = data.pv1OpjCommune;
+
+    // PV 2 & 3
+    document.getElementById('tr-arrivee').value = data.trArrivee;
+    document.getElementById('tr-mesures').value = data.trMesures;
+    document.getElementById('tr-etat-lieux').value = data.trEtatLieux;
+    document.getElementById('tr-corps').value = data.trCorps;
+    document.getElementById('tr-diverses').value = data.trDiverses;
+    document.getElementById('tr-date-fin').value = data.trDateFin;
+    document.getElementById('tr-heure-fin').value = data.trHeureFin;
+
+    updateFormVisibility();
+  }
+
+  function updateFormVisibility() {
+    const type = document.getElementById('pv-type').value;
+    const isPv1 = type === 'interpellation';
+
+    document.getElementById('block-pv1').style.display = isPv1 ? 'block' : 'none';
+    document.getElementById('block-transport').style.display = isPv1 ? 'none' : 'block';
+    document.getElementById('group-lieu-redac').style.display = isPv1 ? 'flex' : 'none';
+    document.getElementById('group-saisine-details').style.display = isPv1 ? 'none' : 'flex';
+
+    const opjChecked = document.getElementById('f-check-opj').checked;
+    document.getElementById('cond-opj-box').classList.toggle('visible', opjChecked);
+  }
+
+  function collectFormData(statusOverride) {
+    const prevStatus = currentPV ? currentPV.status : 'draft';
+    return {
+      id: document.getElementById('pv-id').value || ('pv_' + Date.now()),
+      type: document.getElementById('pv-type').value,
+      status: statusOverride || prevStatus,
+      updatedAt: new Date().toISOString(),
+      numPv: document.getElementById('f-num-pv').value.trim() || '-',
+      annee: document.getElementById('f-annee').value.trim() || new Date().getFullYear(),
+      dossierJustice: document.getElementById('f-dossier-justice').value.trim(),
+      numPiece: document.getElementById('f-num-piece').value.trim(),
+      dateRedac: document.getElementById('f-date-redac').value,
+      heureRedac: document.getElementById('f-heure-redac').value,
+      redacteur: document.getElementById('f-redacteur').value.trim(),
+      lieuRedac: document.getElementById('f-lieu-redac').value.trim(),
+      saisineType: document.getElementById('f-saisine-type').value,
+      dateFaits: document.getElementById('f-date-faits').value,
+      heureFaits: document.getElementById('f-heure-faits').value,
+      infraction: document.getElementById('f-infraction').value.trim(),
+      adresseFaits: document.getElementById('f-adresse-faits').value.trim(),
+      saisineDetails: document.getElementById('f-saisine-details').value.trim(),
+      checkPhotos: document.getElementById('f-check-photos').checked,
+      checkOpj: document.getElementById('f-check-opj').checked,
+      opjHeure: document.getElementById('f-opj-heure').value,
+      opjUnite: document.getElementById('f-opj-unite').value,
+      opjDecision: document.getElementById('f-opj-decision').value.trim(),
+      // PV 1
+      idSexe: document.getElementById('id-sexe').value,
+      idNom: document.getElementById('id-nom').value.trim().toUpperCase(),
+      idPrenom: document.getElementById('id-prenom').value.trim(),
+      idSituation: document.getElementById('id-situation').value,
+      idValidite: document.getElementById('id-validite').value,
+      idDdn: document.getElementById('id-ddn').value,
+      idLieuNaiss: document.getElementById('id-lieu-naiss').value.trim(),
+      idPaysNaiss: document.getElementById('id-pays-naiss').value.trim(),
+      idPere: document.getElementById('id-pere').value.trim(),
+      idMere: document.getElementById('id-mere').value.trim(),
+      idAdresse: document.getElementById('id-adresse').value.trim(),
+      idCommuneRes: document.getElementById('id-commune-res').value.trim(),
+      idPaysRes: document.getElementById('id-pays-res').value.trim(),
+      idTel: document.getElementById('id-tel').value.trim(),
+      idProfession: document.getElementById('id-profession').value.trim(),
+      idNationalite: document.getElementById('id-nationalite').value.trim(),
+      idEmail: document.getElementById('id-email').value.trim(),
+      idPortalis: document.getElementById('id-portalis').value,
+      pv1Raisons: document.getElementById('pv1-raisons').value.trim(),
+      pv1DateOpj: document.getElementById('pv1-date-opj').value,
+      pv1HeureOpj: document.getElementById('pv1-heure-opj').value,
+      pv1OpjNom: document.getElementById('pv1-opj-nom').value.trim(),
+      pv1OpjUnite: document.getElementById('pv1-opj-unite').value.trim(),
+      pv1OpjCommune: document.getElementById('pv1-opj-commune').value.trim(),
+      // PV 2 & 3
+      trArrivee: document.getElementById('tr-arrivee').value.trim(),
+      trMesures: document.getElementById('tr-mesures').value.trim(),
+      trEtatLieux: document.getElementById('tr-etat-lieux').value.trim(),
+      trCorps: document.getElementById('tr-corps').value.trim(),
+      trDiverses: document.getElementById('tr-diverses').value.trim(),
+      trDateFin: document.getElementById('tr-date-fin').value,
+      trHeureFin: document.getElementById('tr-heure-fin').value
+    };
+  }
+
+  /* ---------------- SAUVEGARDE & ARCHIVES ---------------- */
+  function getAllRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_RECORDS) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savePV(status) {
+    const data = collectFormData(status);
+    currentPV = data;
+    const records = getAllRecords();
+    const idx = records.findIndex(r => r.id === data.id);
+    if (idx >= 0) records[idx] = data;
+    else records.unshift(data);
+    localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+
+    const badge = document.getElementById('editor-status-badge');
+    badge.textContent = status === 'final' ? 'Archivé (terminé)' : 'Brouillon';
+    badge.className = 'badge ' + (status === 'final' ? 'badge-final' : 'badge-draft');
+
+    alert(status === 'final' ? 'PV archivé comme terminé.' : 'Brouillon enregistré.');
+  }
+
+  function saveAndPreview() {
+    const data = collectFormData();
+    currentPV = data;
+    const records = getAllRecords();
+    const idx = records.findIndex(r => r.id === data.id);
+    if (idx >= 0) records[idx] = data;
+    else records.unshift(data);
+    localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+    switchView('preview');
+  }
+
+  function editRecord(id) {
+    const rec = getAllRecords().find(r => r.id === id);
+    if (!rec) return;
+    loadPVIntoEditor(rec);
+    switchView('editor');
+  }
+
+  function previewRecord(id) {
+    const rec = getAllRecords().find(r => r.id === id);
+    if (!rec) return;
+    currentPV = rec;
+    switchView('preview');
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('Supprimer définitivement ce procès-verbal ?')) return;
+    const records = getAllRecords().filter(r => r.id !== id);
+    localStorage.setItem(STORAGE_RECORDS, JSON.stringify(records));
+    renderSavedList();
+  }
+
+  function renderSavedList() {
+    const container = document.getElementById('saved-list-container');
+    const records = getAllRecords();
+    if (!records.length) {
+      container.innerHTML = '<p class="helper">Aucun brouillon ni procès-verbal archivé pour le moment.</p>';
+      return;
+    }
+    const labels = {
+      interpellation: 'PV Interpellation & MAD',
+      transport_interp: 'PV Transport (Interpellation)',
+      transport_constat: 'PV Transport (Constatations)'
+    };
+
+    let html = `<table class="list-table">
+      <thead>
+        <tr>
+          <th>N° PV / Année</th>
+          <th>Type de PV</th>
+          <th>Date &amp; Infraction</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead><tbody>`;
+
+    records.forEach(r => {
+      const badge = r.status === 'final'
+        ? '<span class="badge badge-final">Terminé</span>'
+        : '<span class="badge badge-draft">Brouillon</span>';
+      html += `<tr>
+        <td><strong>${escapeHtml(r.numPv)}</strong> / ${escapeHtml(String(r.annee))}</td>
+        <td>${labels[r.type] || r.type}</td>
+        <td>${formatDateFR(r.dateFaits)} — ${escapeHtml(r.infraction || 'Sans objet')}</td>
+        <td>${badge}</td>
+        <td style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="editRecord('${r.id}')">Modifier</button>
+          <button class="btn btn-sm btn-primary" onclick="previewRecord('${r.id}')">Aperçu / PDF</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteRecord('${r.id}')">Supprimer</button>
+        </td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  /* ---------------- GÉNÉRATION DU RENDU DOCUMENT ---------------- */
+  function formatDateFR(isoDate) {
+    if (!isoDate) return '[DATE]';
+    const [y, m, d] = isoDate.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function formatDateHeure(isoDate, timeStr) {
+    const d = formatDateFR(isoDate);
+    const t = timeStr ? timeStr.replace(':', 'h') : '[HEURE]';
+    return `${d} à ${t}`;
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderPVDocument(d) {
+    const s = getSettings();
+    const target = document.getElementById('pv-render-target');
+
+    const isPv1 = d.type === 'interpellation';
+    const titreDoc = isPv1
+      ? 'PROCÈS-VERBAL D\'INTERPELLATION ET DE MISE A DISPOSITION'
+      : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES';
+
+    const headerHtml = `
+      <table class="pv-header-table">
+        <tr>
+          <td class="pv-unit-box">
+            <div class="pv-unit-title">GENDARMERIE NATIONALE</div>
+            <div>${escapeHtml(s.compagnie)}</div>
+            <div style="margin-top:8px; font-weight:bold;">${escapeHtml(s.unite)}</div>
+            <table class="pv-meta-grid">
+              <tr>
+                <td><span class="pv-meta-label">Code unité</span><strong>${escapeHtml(s.codeUnite)}</strong></td>
+                <td><span class="pv-meta-label">Nmr P.V.</span><strong>${escapeHtml(d.numPv)}</strong></td>
+                <td><span class="pv-meta-label">Année</span><strong>${escapeHtml(String(d.annee))}</strong></td>
+                <td><span class="pv-meta-label">Nmr dossier justice</span><strong>${escapeHtml(d.dossierJustice || ' ')}</strong></td>
+              </tr>
+            </table>
+          </td>
+          <td class="pv-title-box">
+            <div class="pv-doc-type">${titreDoc}</div>
+            <div class="pv-pieces-row">
+              <div class="pv-small-box"><span class="pv-meta-label">Nmr pièce</span><strong>${escapeHtml(d.numPiece || ' ')}</strong></div>
+              <div class="pv-small-box"><span class="pv-meta-label">N° feuillet</span><strong>1 / 1</strong></div>
+            </div>
+          </td>
+        </tr>
+      </table>
+    `;
+
+    // Compléments automatiques issus des cases à cocher
+    let diligencesAuto = [];
+    if (d.checkPhotos) {
+      diligencesAuto.push('- Des prises de vues photographiques des lieux et constatations sont effectuées.');
+    }
+    if (d.checkOpj) {
+      const hAvis = d.opjHeure ? d.opjHeure.replace(':', 'h') : '[HEURE]';
+      const uAvis = d.opjUnite || '[UNITÉ]';
+      const dec = d.opjDecision ? ` (${d.opjDecision})` : '';
+      diligencesAuto.push(`- À ${hAvis}, avisons l'OPJ-TC / gradé de permanence de ${uAvis}${dec}.`);
+    }
+
+    if (isPv1) {
+      const saisineTexte = d.saisineType === 'corg'
+        ? `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, engagés par le CORG et nous trouvant ${escapeHtml(d.adresseFaits || '[ADRESSE PRÉCISE]')}, constatons l'infraction flagrante suivante : ${escapeHtml(d.infraction || '[INFRACTION]')}.`
+        : `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, agissant d'initiative et nous trouvant ${escapeHtml(d.adresseFaits || '[ADRESSE PRÉCISE]')}, constatons l'infraction flagrante suivante : ${escapeHtml(d.infraction || '[INFRACTION]')}.`;
+
+      const [paysNaiss, inseeNaiss] = (d.idPaysNaiss || '').split('-').map(x => x.trim());
+      const [paysRes, inseeRes] = (d.idPaysRes || '').split('-').map(x => x.trim());
+
+      const raisonsBloc = [d.pv1Raisons, ...diligencesAuto].filter(Boolean).join('\n');
+
+      target.innerHTML = `
+        ${headerHtml}
+        <div class="pv-paragraph">Le ${formatDateHeure(d.dateRedac, d.heureRedac)}.</div>
+        <div class="pv-paragraph">Nous soussigné ${escapeHtml(d.redacteur)}, Agent de Police Judiciaire en résidence à ${escapeHtml(s.residence.replace(/\s*\d{5}$/, ''))}</div>
+        <div class="pv-paragraph">Vu les articles 20, 21-1 du Code de Procédure Pénale.</div>
+        <div class="pv-paragraph">Nous trouvant ${escapeHtml(d.lieuRedac)}, rapportons les opérations suivantes :</div>
+
+        <div class="pv-paragraph pv-indent" style="margin-top:8px;">${saisineTexte}</div>
+
+        <div class="pv-bandeau">SAISINE</div>
+        <div class="pv-paragraph pv-indent">Vu l'article 73 du code de procédure pénale, nous procédons à l'interpellation de :</div>
+
+        <table class="pv-identity-table">
+          <tr><th colspan="4">IDENTITE DE LA PERSONNE MISE EN CAUSE</th></tr>
+          <tr>
+            <td style="width:12%;"><span class="id-lbl">Sexe</span><span class="id-val">${escapeHtml(d.idSexe)}</span></td>
+            <td style="width:38%;"><span class="id-lbl">Nom</span><span class="id-val">${escapeHtml(d.idNom)}</span></td>
+            <td colspan="2"><span class="id-lbl">Prénom</span><span class="id-val">${escapeHtml(d.idPrenom)}</span></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="id-lbl">Situation de famille</span><span class="id-val">${escapeHtml(d.idSituation)}</span></td>
+            <td colspan="2"><span class="id-lbl">Validité état-civil</span><span class="id-val">${escapeHtml(d.idValidite)}</span></td>
+          </tr>
+          <tr>
+            <td><span class="id-lbl">Date naissance</span><span class="id-val">${formatDateFR(d.idDdn)}</span></td>
+            <td><span class="id-lbl">Commune naissance et Code Postal</span><span class="id-val">${escapeHtml(d.idLieuNaiss)}</span></td>
+            <td><span class="id-lbl">Pays</span><span class="id-val">${escapeHtml(paysNaiss || '')}</span></td>
+            <td><span class="id-lbl">INSEE</span><span class="id-val">${escapeHtml(inseeNaiss || '')}</span></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="id-lbl">Fils/Fille de</span><span class="id-val">${escapeHtml(d.idPere)}</span></td>
+            <td colspan="2"><span class="id-lbl">et de</span><span class="id-val">${escapeHtml(d.idMere)}</span></td>
+          </tr>
+          <tr>
+            <td colspan="4"><span class="id-lbl">Adresse</span><span class="id-val">${escapeHtml(d.idAdresse)}</span></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="id-lbl">Commune résidence et Code Postal</span><span class="id-val">${escapeHtml(d.idCommuneRes)}</span></td>
+            <td><span class="id-lbl">Pays</span><span class="id-val">${escapeHtml(paysRes || '')}</span></td>
+            <td><span class="id-lbl">INSEE</span><span class="id-val">${escapeHtml(inseeRes || '')}</span></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="id-lbl">N° de téléphone / portable</span><span class="id-val">${escapeHtml(d.idTel)}</span></td>
+            <td><span class="id-lbl">Profession</span><span class="id-val">${escapeHtml(d.idProfession)}</span></td>
+            <td><span class="id-lbl">Nationalité</span><span class="id-val">${escapeHtml(d.idNationalite)}</span></td>
+          </tr>
+          <tr>
+            <td colspan="2"><span class="id-lbl">e-m@il</span><span class="id-val">${escapeHtml(d.idEmail)}</span></td>
+            <td colspan="2"><span class="id-lbl">Consentement Portalis</span><span class="id-val">${escapeHtml(d.idPortalis)}</span></td>
+          </tr>
+        </table>
+
+        <div class="pv-paragraph pv-indent">En effet, une ou plusieurs raisons plausibles de soupçonner que cette personne a commis ou tenté de commettre l'infraction ci-avant existent à son encontre.</div>
+        <div class="pv-paragraph pv-indent" style="margin:8px 0;">${escapeHtml(raisonsBloc)}</div>
+        <div class="pv-paragraph pv-indent">Une fouille sûreté destinée à retirer à l'individu les objets susceptibles d'être dangereux pour lui-même ou autrui a été exécutée. Elle n'a pas conduit à la découverte d'objets dangereux.</div>
+        <div class="pv-paragraph pv-indent">Conformément aux dispositions de l'article 73 du code de procédure pénale, nous conduisons immédiatement la personne interpellée devant l'officier de police judiciaire le plus proche.</div>
+
+        <div class="pv-bandeau">CONDUITE DEVANT L'O.P.J</div>
+        <div class="pv-paragraph pv-indent">Le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}, l'intéressé est présenté devant :</div>
+        <div class="pv-paragraph pv-indent">${escapeHtml(d.pv1OpjNom || '[GRADE PRÉNOM NOM OPJ]')}, Officier de Police Judiciaire à ${escapeHtml(d.pv1OpjUnite || '[UNITÉ]')}, territorialement compétent sur la commune de ${escapeHtml(d.pv1OpjCommune)} pour poursuite de l'enquête.</div>
+
+        <div class="pv-signature">
+          <div>Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}.</div>
+          <div class="pv-signature-role">L'Agent de Police Judiciaire</div>
+        </div>
+      `;
+    } else {
+      // PV 2 ou PV 3 (Transport, constatations et mesures prises)
+      const saisinePhrase = d.saisineType === 'corg'
+        ? `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, nous sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${escapeHtml(d.infraction || '[INFRACTION]')} sis ${escapeHtml(d.adresseFaits || '[ADRESSE]')}.`
+        : `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, agissant d'initiative, nous transportons sur les lieux de ${escapeHtml(d.infraction || '[INFRACTION]')} sis ${escapeHtml(d.adresseFaits || '[ADRESSE]')}.`;
+
+      const mesuresComplet = [d.trMesures, ...diligencesAuto].filter(Boolean).join('\n');
+
+      target.innerHTML = `
+        ${headerHtml}
+        <div class="pv-paragraph">Le ${formatDateHeure(d.dateRedac, d.heureRedac)}.</div>
+        <div class="pv-paragraph">Nous soussigné ${escapeHtml(d.redacteur)}, Officier de Police Judiciaire en résidence à ${escapeHtml(s.residence.replace(/\s*\d{5}$/, ''))}</div>
+        <div class="pv-paragraph">Vu les articles 16 à 19 et 53 à 67 du Code de Procédure Pénale.</div>
+        <div class="pv-paragraph">Nous trouvant au bureau de notre unité à ${escapeHtml(s.residence)}, rapportons les opérations suivantes :</div>
+
+        <div class="pv-bandeau">SAISINE</div>
+        <div class="pv-paragraph pv-indent">${saisinePhrase}</div>
+        ${d.saisineDetails ? `<div class="pv-paragraph pv-indent">${escapeHtml(d.saisineDetails)}</div>` : ''}
+
+        <div class="pv-bandeau">SITUATION À L'ARRIVÉE DES ENQUÊTEURS</div>
+        <div class="pv-paragraph pv-indent">${escapeHtml(d.trArrivee)}</div>
+
+        <div class="pv-bandeau">MESURES PRISES</div>
+        <div class="pv-paragraph pv-indent">${escapeHtml(mesuresComplet)}</div>
+
+        <div class="pv-bandeau">ÉTAT DES LIEUX</div>
+        <div class="pv-paragraph pv-indent">${escapeHtml(d.trEtatLieux)}</div>
+
+        <div class="pv-bandeau">CORPS DU DÉLIT</div>
+        <div class="pv-paragraph pv-indent">${escapeHtml(d.trCorps)}</div>
+
+        <div class="pv-bandeau">MESURES DIVERSES</div>
+        <div class="pv-paragraph pv-indent">${escapeHtml(d.trDiverses)}</div>
+
+        <div class="pv-paragraph pv-indent" style="margin-top:8px;">Nos constatations prennent fin le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
+
+        <div class="pv-signature">
+          <div>Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
+          <div class="pv-signature-role">L'Officier de Police Judiciaire</div>
+        </div>
+      `;
+    }
+  }
+</script>
+</body>
+</html>
