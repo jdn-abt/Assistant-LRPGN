@@ -705,6 +705,14 @@
           </div>
 
           <div class="form-row">
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="f-composition">Composition</label>
+              <input type="text" id="f-composition" placeholder="Ex : Maréchal des logis-chef Dupont et Gendarme Martin">
+              <span class="helper">Intégré sous la forme : « Le [jj mois aaaa] à XXHXX, nous, [composition], sommes engagé... »</span>
+            </div>
+          </div>
+
+          <div class="form-row">
             <div class="form-group">
               <label for="f-infraction">Type d'intervention / Infraction</label>
               <input type="text" id="f-infraction" placeholder="Ex : vol par effraction, violences volontaires...">
@@ -1237,6 +1245,7 @@
       saisineType: 'corg',
       dateFaits: today,
       heureFaits: now,
+      composition: redacteur,
       infraction: '',
       adresseFaits: '',
       saisineDetails: '',
@@ -1318,6 +1327,7 @@
     document.getElementById('f-saisine-type').value = data.saisineType;
     document.getElementById('f-date-faits').value = data.dateFaits;
     document.getElementById('f-heure-faits').value = data.heureFaits;
+    document.getElementById('f-composition').value = data.composition || data.redacteur || '';
     document.getElementById('f-infraction').value = data.infraction;
     document.getElementById('f-adresse-faits').value = data.adresseFaits;
     document.getElementById('f-saisine-details').value = data.saisineDetails;
@@ -1414,6 +1424,7 @@
       saisineType: document.getElementById('f-saisine-type').value,
       dateFaits: document.getElementById('f-date-faits').value,
       heureFaits: document.getElementById('f-heure-faits').value,
+      composition: document.getElementById('f-composition').value.trim(),
       infraction: document.getElementById('f-infraction').value.trim(),
       adresseFaits: document.getElementById('f-adresse-faits').value.trim(),
       saisineDetails: document.getElementById('f-saisine-details').value.trim(),
@@ -1655,6 +1666,18 @@
     return `${d}/${m}/${y}`;
   }
 
+  function formatDateLongFR(isoDate) {
+    if (!isoDate) return '[jj mois aaaa]';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+    return dt.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC'
+    });
+  }
+
   function formatDateHeure(isoDate, timeStr) {
     const d = formatDateFR(isoDate);
     const t = timeStr ? timeStr.replace(':', 'h') : '[HEURE]';
@@ -1725,10 +1748,16 @@
       ? `<img src="${currentSignatureDataUrl}" alt="Signature" class="pv-signature-pad-img">`
       : '<div style="height:42px;"></div>';
 
+    const dateLongue = formatDateLongFR(d.dateFaits);
+    const heureCompacte = d.heureFaits ? d.heureFaits.replace(':', 'H') : 'XXHXX';
+    const compoTexte = escapeHtml(d.composition || '[composition]');
+    const infTexte = escapeHtml(d.infraction || '[INFRACTION]');
+    const adrTexte = escapeHtml(d.adresseFaits || '[ADRESSE]');
+
     if (isPv1) {
       const saisineTexte = d.saisineType === 'corg'
-        ? `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, engagés par le CORG et nous trouvant ${escapeHtml(d.adresseFaits || '[ADRESSE PRÉCISE]')}, constatons l'infraction flagrante suivante : ${escapeHtml(d.infraction || '[INFRACTION]')}.`
-        : `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, agissant d'initiative et nous trouvant ${escapeHtml(d.adresseFaits || '[ADRESSE PRÉCISE]')}, constatons l'infraction flagrante suivante : ${escapeHtml(d.infraction || '[INFRACTION]')}.`;
+        ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG et nous trouvant ${adrTexte}, constatons l'infraction flagrante suivante : ${infTexte}.`
+        : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative et nous trouvant ${adrTexte}, constatons l'infraction flagrante suivante : ${infTexte}.`;
 
       const [paysNaiss, inseeNaiss] = (d.idPaysNaiss || '').split('-').map(x => x.trim());
       const [paysRes, inseeRes] = (d.idPaysRes || '').split('-').map(x => x.trim());
@@ -1805,8 +1834,8 @@
     } else {
       // PV 2 ou PV 3 (Transport, constatations et mesures prises)
       const saisinePhrase = d.saisineType === 'corg'
-        ? `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, nous sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${escapeHtml(d.infraction || '[INFRACTION]')} sis ${escapeHtml(d.adresseFaits || '[ADRESSE]')}.`
-        : `Le ${formatDateHeure(d.dateFaits, d.heureFaits)}, agissant d'initiative, nous transportons sur les lieux de ${escapeHtml(d.infraction || '[INFRACTION]')} sis ${escapeHtml(d.adresseFaits || '[ADRESSE]')}.`;
+        ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${infTexte} sis ${adrTexte}.`
+        : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative sur les lieux de ${infTexte} sis ${adrTexte}.`;
 
       const mesuresComplet = [d.trMesures, ...diligencesAuto].filter(Boolean).join('\n');
 
