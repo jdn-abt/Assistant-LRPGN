@@ -275,144 +275,214 @@
     gap: 0.75rem;
     margin-bottom: 1rem;
   }
+
   .pv-paper {
-    background: #fff;
-    color: #000;
+    background: #ffffff;
+    color: #000000;
     width: 210mm;
     min-height: 297mm;
     margin: 0 auto;
-    padding: 12mm 14mm;
-    border: 1px solid #bbb;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    padding: 10mm 12mm;
+    border: 1px solid #9aa2ac;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 10.5pt;
-    line-height: 1.38;
+    font-size: 9.8pt;
+    line-height: 1.32;
   }
+
   .pv-header-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
+
   .pv-header-table td {
     vertical-align: top;
   }
+
   .pv-unit-box {
-    width: 42%;
+    width: 44%;
     border: 1px solid #000;
-    padding: 4px 6px;
-    font-size: 9.5pt;
+    padding: 3px 5px;
+    font-size: 8.8pt;
   }
+
   .pv-unit-title {
     font-weight: bold;
     text-align: center;
     border-bottom: 1px solid #000;
-    margin: -4px -6px 4px -6px;
+    margin: -3px -5px 4px -5px;
     padding: 2px 4px;
-    font-size: 9.5pt;
+    font-size: 9pt;
+    letter-spacing: 0.2px;
   }
+
+  .pv-unit-sub {
+    min-height: 26px;
+    line-height: 1.22;
+  }
+
+  .pv-unit-name {
+    margin-top: 6px;
+    font-weight: bold;
+    font-size: 9pt;
+    text-transform: uppercase;
+  }
+
   .pv-meta-grid {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 4px;
-    font-size: 8.5pt;
+    margin-top: 3px;
+    font-size: 8.2pt;
   }
+
   .pv-meta-grid td {
     border: 1px solid #000;
-    padding: 2px 4px;
+    padding: 2px 3px;
     text-align: center;
+    vertical-align: middle;
   }
+
   .pv-meta-label {
     font-style: italic;
-    font-size: 7.5pt;
+    font-size: 7pt;
     display: block;
+    line-height: 1.1;
+    margin-bottom: 1px;
   }
+
+  .pv-meta-val {
+    font-weight: bold;
+    font-size: 8.5pt;
+    display: block;
+    min-height: 12px;
+  }
+
   .pv-title-box {
-    width: 58%;
-    padding-left: 12px;
+    width: 56%;
+    padding-left: 10px;
   }
+
   .pv-doc-type {
     font-weight: bold;
-    font-size: 11pt;
-    margin-bottom: 6px;
+    font-size: 10.2pt;
+    line-height: 1.25;
+    margin-bottom: 4px;
     text-transform: uppercase;
   }
+
   .pv-pieces-row {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
-    margin-top: 10px;
+    gap: 5px;
+    margin-top: 8px;
   }
+
   .pv-small-box {
     border: 1px solid #000;
-    padding: 2px 8px;
+    padding: 2px 7px;
     text-align: center;
-    font-size: 8.5pt;
-    min-width: 72px;
+    font-size: 8.2pt;
+    min-width: 68px;
   }
+
   .pv-bandeau {
-    background: #e2e2e2;
+    background: #e3e3e3;
     border-top: 1px solid #000;
     border-bottom: 1px solid #000;
     text-align: center;
     font-weight: bold;
-    font-size: 10pt;
-    padding: 3px 6px;
-    margin: 10px 0 6px 0;
+    font-size: 9.2pt;
+    letter-spacing: 0.3px;
+    padding: 2px 6px;
+    margin: 8px 0 5px 0;
     text-transform: uppercase;
+    break-after: avoid;
+    page-break-after: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
   .pv-paragraph {
-    margin: 5px 0;
-    text-align: justify;
+    margin: 3.5px 0;
+    text-align: left;
     white-space: pre-line;
+    orphans: 3;
+    widows: 3;
   }
+
   .pv-indent {
-    padding-left: 14px;
+    padding-left: 16px;
   }
+
   .pv-identity-table {
     width: 100%;
     border-collapse: collapse;
-    margin: 6px 0;
-    font-size: 9.5pt;
+    margin: 6px 0 8px 0;
+    font-size: 8.8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
+
   .pv-identity-table th {
-    background: #e2e2e2;
+    background: #e3e3e3;
     border-top: 1px solid #000;
     border-bottom: 1px solid #000;
-    padding: 3px;
+    padding: 2.5px 4px;
     text-align: center;
-    font-size: 9.5pt;
+    font-size: 9pt;
+    font-weight: bold;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
   .pv-identity-table td {
-    border-bottom: 1px solid #777;
-    padding: 3px 5px;
+    border-bottom: 1px solid #888;
+    padding: 2px 5px;
     vertical-align: top;
   }
+
   .id-lbl {
     font-style: italic;
-    font-size: 8pt;
+    font-size: 7.3pt;
     color: #222;
     display: block;
+    line-height: 1.1;
   }
+
   .id-val {
     font-weight: bold;
+    font-size: 8.8pt;
+    display: block;
+    min-height: 13px;
   }
-  .pv-signature {
-    margin-top: 14px;
+
+  .pv-cloture-line {
+    margin-top: 8px;
     text-align: center;
+    font-size: 9.4pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
+
+  .pv-signature {
+    margin-top: 6px;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .pv-signature-role {
     font-weight: bold;
     text-decoration: underline;
-    margin-top: 4px;
+    font-size: 9.5pt;
+    margin-top: 2px;
   }
+
   .pv-signature-pad-img {
     display: block;
-    max-height: 75px;
-    max-width: 240px;
+    max-height: 70px;
+    max-width: 230px;
     margin: 6px auto 0 auto;
   }
 
@@ -420,15 +490,31 @@
     .pv-paper {
       width: 100%;
       min-height: auto;
-      padding: 1rem;
+      padding: 0.85rem;
+      font-size: 9.2pt;
+    }
+    .pv-indent {
+      padding-left: 8px;
     }
   }
 
   /* Règles d'impression PDF */
   @media print {
-    body { background: #fff; }
-    header.topbar, .preview-toolbar, .no-print { display: none !important; }
-    main.container { margin: 0; padding: 0; max-width: 100%; }
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+    body {
+      background: #fff;
+    }
+    header.topbar, .preview-toolbar, .no-print {
+      display: none !important;
+    }
+    main.container {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+    }
     .pv-paper {
       width: 100%;
       min-height: auto;
@@ -446,8 +532,6 @@
   <div class="brand">Rédaction de Procès-Verbaux</div>
   <nav class="nav-tabs">
     <button id="tab-home" class="active" onclick="switchView('home')">Accueil &amp; Archives</button>
-    <button id="tab-editor" onclick="switchView('editor')">Rédaction PV</button>
-    <button id="tab-preview" onclick="switchView('preview')">Aperçu / PDF</button>
     <button id="tab-settings" onclick="switchView('settings')">Paramétrage</button>
   </nav>
 </header>
@@ -1039,7 +1123,10 @@
   function switchView(viewName) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
-    document.getElementById('view-' + viewName).classList.add('active');
+
+    const targetView = document.getElementById('view-' + viewName);
+    if (targetView) targetView.classList.add('active');
+
     const tab = document.getElementById('tab-' + viewName);
     if (tab) tab.classList.add('active');
 
@@ -1511,22 +1598,22 @@
         <tr>
           <td class="pv-unit-box">
             <div class="pv-unit-title">GENDARMERIE NATIONALE</div>
-            <div>${escapeHtml(s.compagnie)}</div>
-            <div style="margin-top:8px; font-weight:bold;">${escapeHtml(s.unite)}</div>
+            <div class="pv-unit-sub">${escapeHtml(s.compagnie)}</div>
+            <div class="pv-unit-name">${escapeHtml(s.unite)}</div>
             <table class="pv-meta-grid">
               <tr>
-                <td><span class="pv-meta-label">Code unité</span><strong>${escapeHtml(s.codeUnite)}</strong></td>
-                <td><span class="pv-meta-label">Nmr P.V.</span><strong>${escapeHtml(d.numPv)}</strong></td>
-                <td><span class="pv-meta-label">Année</span><strong>${escapeHtml(String(d.annee))}</strong></td>
-                <td><span class="pv-meta-label">Nmr dossier justice</span><strong>${escapeHtml(d.dossierJustice || ' ')}</strong></td>
+                <td><span class="pv-meta-label">Code unité</span><span class="pv-meta-val">${escapeHtml(s.codeUnite)}</span></td>
+                <td><span class="pv-meta-label">Nmr P.V.</span><span class="pv-meta-val">${escapeHtml(d.numPv)}</span></td>
+                <td><span class="pv-meta-label">Année</span><span class="pv-meta-val">${escapeHtml(String(d.annee))}</span></td>
+                <td><span class="pv-meta-label">Nmr dossier justice</span><span class="pv-meta-val">${escapeHtml(d.dossierJustice || '')}</span></td>
               </tr>
             </table>
           </td>
           <td class="pv-title-box">
             <div class="pv-doc-type">${titreDoc}</div>
             <div class="pv-pieces-row">
-              <div class="pv-small-box"><span class="pv-meta-label">Nmr pièce</span><strong>${escapeHtml(d.numPiece || ' ')}</strong></div>
-              <div class="pv-small-box"><span class="pv-meta-label">N° feuillet</span><strong>1 / 1</strong></div>
+              <div class="pv-small-box"><span class="pv-meta-label">Nmr pièce</span><span class="pv-meta-val">${escapeHtml(d.numPiece || '')}</span></div>
+              <div class="pv-small-box"><span class="pv-meta-label">N° feuillet</span><span class="pv-meta-val">1 / 1</span></div>
             </div>
           </td>
         </tr>
@@ -1622,8 +1709,8 @@
         <div class="pv-paragraph pv-indent">Le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}, l'intéressé est présenté devant :</div>
         <div class="pv-paragraph pv-indent">${escapeHtml(d.pv1OpjNom || '[GRADE PRÉNOM NOM OPJ]')}, Officier de Police Judiciaire à ${escapeHtml(d.pv1OpjUnite || '[UNITÉ]')}, territorialement compétent sur la commune de ${escapeHtml(d.pv1OpjCommune)} pour poursuite de l'enquête.</div>
 
+        <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}.</div>
         <div class="pv-signature">
-          <div>Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}.</div>
           <div class="pv-signature-role">L'Agent de Police Judiciaire</div>
           ${sigBlock}
         </div>
@@ -1664,8 +1751,8 @@
 
         <div class="pv-paragraph pv-indent" style="margin-top:8px;">Nos constatations prennent fin le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
 
+        <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
         <div class="pv-signature">
-          <div>Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
           <div class="pv-signature-role">L'Officier de Police Judiciaire</div>
           ${sigBlock}
         </div>
