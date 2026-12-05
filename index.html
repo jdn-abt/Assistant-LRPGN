@@ -188,6 +188,36 @@
     font-weight: 600;
     color: #333;
   }
+  .input-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .input-with-icon input {
+    flex: 1;
+  }
+  .icon-btn {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #f6f8fa;
+    color: var(--primary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+  .icon-btn:hover {
+    background: #e9eef5;
+  }
+  .icon-btn.unlocked {
+    background: #fff8c5;
+    border-color: #d4a72c;
+    color: var(--warning);
+  }
+  input[readonly] {
+    background: #f3f5f8;
+    color: #444;
+  }
   input[type="text"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
     width: 100%;
     padding: 0.5rem 0.65rem;
@@ -200,6 +230,9 @@
   textarea {
     min-height: 85px;
     resize: vertical;
+  }
+  textarea::placeholder, input::placeholder {
+    color: #8c959f;
   }
   .helper {
     font-size: 0.78rem;
@@ -254,7 +287,7 @@
   .badge-draft { background: #fff8c5; color: var(--warning); border: 1px solid #d4a72c; }
   .badge-final { background: #dafbe1; color: var(--success); border: 1px solid #4ac26b; }
 
-  /* Barre d'actions éditeur */
+  /* Barre d'actions éditeur & aperçu */
   .action-bar {
     display: flex;
     flex-wrap: wrap;
@@ -263,19 +296,24 @@
     padding-top: 1rem;
     border-top: 1px solid var(--border);
   }
-
-  /* =========================================================
-     MISE EN PAGE APERÇU & IMPRESSION PDF (FORMAT A4)
-     ========================================================= */
-  .preview-toolbar {
+  .preview-bottom-bar {
+    max-width: 210mm;
+    margin: 1rem auto 0 auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
 
+  /* =========================================================
+     MISE EN PAGE APERÇU & IMPRESSION PDF (FORMAT A4)
+     ========================================================= */
   .pv-paper {
     background: #ffffff;
     color: #000000;
@@ -496,6 +534,9 @@
     .pv-indent {
       padding-left: 8px;
     }
+    .preview-bottom-bar {
+      width: 100%;
+    }
   }
 
   /* Règles d'impression PDF */
@@ -507,7 +548,7 @@
     body {
       background: #fff;
     }
-    header.topbar, .preview-toolbar, .no-print {
+    header.topbar, .preview-bottom-bar, .no-print {
       display: none !important;
     }
     main.container {
@@ -596,6 +637,14 @@
         <div class="form-section">
           <div class="form-section-title">Cartouche &amp; Rédacteur</div>
           <div class="form-row">
+            <div class="form-group">
+              <label for="f-code-unite">Code unité</label>
+              <div class="input-with-icon">
+                <input type="text" id="f-code-unite" readonly>
+                <button type="button" id="btn-unlock-code-unite" class="icon-btn" title="Modifier le code unité pour ce PV" onclick="toggleCodeUniteEdit()">✎</button>
+              </div>
+              <span class="helper">Issu des paramètres ; cliquez sur le crayon pour modifier ponctuellement.</span>
+            </div>
             <div class="form-group">
               <label for="f-num-pv">Nmr P.V.</label>
               <input type="text" id="f-num-pv" placeholder="Ex : 00124 ou -">
@@ -913,7 +962,7 @@
             <div class="form-section-title">Mesures diverses &amp; Clôture</div>
             <div class="form-group" style="margin-bottom:0.85rem;">
               <label for="tr-diverses">Destination de la personne interpellée, convocations victime/témoins, présence maire/adjoint</label>
-              <textarea id="tr-diverses" placeholder="- Destination donnée à la personne interpellée :&#10;- Convocation de la victime, des témoins pour audition :&#10;- Présence éventuelle du maire (ou adjoint) :"></textarea>
+              <textarea id="tr-diverses"></textarea>
             </div>
             <div class="form-row">
               <div class="form-group">
@@ -941,7 +990,11 @@
        3. APERÇU & EXTRACTION PDF
        ========================================================= -->
   <section id="view-preview" class="view">
-    <div class="preview-toolbar no-print">
+    <div id="pv-render-target" class="pv-paper">
+      <p style="color:#666; text-align:center;">Aucun procès-verbal sélectionné. Créez ou ouvrez un PV depuis l'accueil.</p>
+    </div>
+
+    <div class="preview-bottom-bar no-print">
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
         <button class="btn" onclick="switchView('editor')">Modifier le PV</button>
         <button class="btn" onclick="savePV('draft')">Enregistrer brouillon</button>
@@ -950,10 +1003,6 @@
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="openSignatureModal()">Signer &amp; extraire en PDF</button>
       </div>
-    </div>
-
-    <div id="pv-render-target" class="pv-paper">
-      <p style="color:#666; text-align:center;">Aucun procès-verbal sélectionné. Créez ou ouvrez un PV depuis l'accueil.</p>
     </div>
   </section>
 
@@ -1119,6 +1168,26 @@
     select.innerHTML = lines.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
   }
 
+  function setCodeUniteLocked(locked) {
+    const input = document.getElementById('f-code-unite');
+    const btn = document.getElementById('btn-unlock-code-unite');
+    input.readOnly = !!locked;
+    btn.classList.toggle('unlocked', !locked);
+    btn.title = locked
+      ? 'Modifier le code unité pour ce PV'
+      : 'Code unité déverrouillé pour ce PV (cliquer pour reverrouiller)';
+  }
+
+  function toggleCodeUniteEdit() {
+    const input = document.getElementById('f-code-unite');
+    const currentlyLocked = input.readOnly;
+    setCodeUniteLocked(!currentlyLocked);
+    if (currentlyLocked) {
+      input.focus();
+      input.select();
+    }
+  }
+
   /* ---------------- NAVIGATION ---------------- */
   function switchView(viewName) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -1155,6 +1224,8 @@
       type: type,
       status: 'draft',
       updatedAt: new Date().toISOString(),
+      codeUnite: s.codeUnite,
+      codeUniteCustom: false,
       numPv: '-',
       annee: new Date().getFullYear(),
       dossierJustice: '',
@@ -1205,12 +1276,8 @@
       trArrivee: '',
       trMesures: '',
       trEtatLieux: '',
-      trCorps: type === 'transport_interp'
-        ? '- Description de la scène :\n- Description des raisons et conditions de l\'interpellation :\n- Date, heure et adresse précise de l\'arrestation :\n- Identité complète de la personne interpellée :\n- Description de l\'état physique de la personne :'
-        : '- Description de la scène et des pièces à conviction :\n- Mention des saisies éventuellement effectuées :\n- Mention des opérations de PTS éventuellement effectuées :',
-      trDiverses: type === 'transport_interp'
-        ? '- Destination donnée à la personne interpellée : transport immédiat à l\'OPJ-TC pour notification des droits\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :'
-        : '- Destination donnée à la personne interpellée :\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :',
+      trCorps: '',
+      trDiverses: '',
       trDateFin: today,
       trHeureFin: now
     };
@@ -1221,6 +1288,7 @@
 
   function loadPVIntoEditor(data) {
     currentPV = data;
+    const s = getSettings();
     populateUnitesDropdown();
 
     const titles = {
@@ -1235,6 +1303,9 @@
 
     document.getElementById('pv-id').value = data.id;
     document.getElementById('pv-type').value = data.type;
+    document.getElementById('f-code-unite').value = data.codeUnite || s.codeUnite;
+    setCodeUniteLocked(!data.codeUniteCustom);
+
     document.getElementById('f-num-pv').value = data.numPv;
     document.getElementById('f-annee').value = data.annee;
     document.getElementById('f-dossier-justice').value = data.dossierJustice;
@@ -1285,6 +1356,17 @@
     document.getElementById('pv1-opj-unite').value = data.pv1OpjUnite;
     document.getElementById('pv1-opj-commune').value = data.pv1OpjCommune;
 
+    // Placeholders gris selon le type de PV 2 / 3
+    const corpsTa = document.getElementById('tr-corps');
+    corpsTa.placeholder = data.type === 'transport_interp'
+      ? '- Description de la scène :\n- Description des raisons et conditions de l\'interpellation :\n- Date, heure et adresse précise de l\'arrestation :\n- Identité complète de la personne interpellée :\n- Description de l\'état physique de la personne :'
+      : '- Description de la scène et des pièces à conviction :\n- Mention des saisies éventuellement effectuées :\n- Mention des opérations de PTS éventuellement effectuées :';
+
+    const diversesTa = document.getElementById('tr-diverses');
+    diversesTa.placeholder = data.type === 'transport_interp'
+      ? '- Destination donnée à la personne interpellée : transport immédiat à l\'OPJ-TC pour notification des droits\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :'
+      : '- Destination donnée à la personne interpellée :\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :';
+
     // PV 2 & 3
     document.getElementById('tr-arrivee').value = data.trArrivee;
     document.getElementById('tr-mesures').value = data.trMesures;
@@ -1312,11 +1394,15 @@
 
   function collectFormData(statusOverride) {
     const prevStatus = currentPV ? currentPV.status : 'draft';
+    const s = getSettings();
+    const codeUniteVal = document.getElementById('f-code-unite').value.trim() || s.codeUnite;
     return {
       id: document.getElementById('pv-id').value || ('pv_' + Date.now()),
       type: document.getElementById('pv-type').value,
       status: statusOverride || prevStatus,
       updatedAt: new Date().toISOString(),
+      codeUnite: codeUniteVal,
+      codeUniteCustom: codeUniteVal !== s.codeUnite || !document.getElementById('f-code-unite').readOnly,
       numPv: document.getElementById('f-num-pv').value.trim() || '-',
       annee: document.getElementById('f-annee').value.trim() || new Date().getFullYear(),
       dossierJustice: document.getElementById('f-dossier-justice').value.trim(),
@@ -1586,6 +1672,7 @@
 
   function renderPVDocument(d) {
     const s = getSettings();
+    const codeUniteAff = d.codeUnite || s.codeUnite;
     const target = document.getElementById('pv-render-target');
 
     const isPv1 = d.type === 'interpellation';
@@ -1602,7 +1689,7 @@
             <div class="pv-unit-name">${escapeHtml(s.unite)}</div>
             <table class="pv-meta-grid">
               <tr>
-                <td><span class="pv-meta-label">Code unité</span><span class="pv-meta-val">${escapeHtml(s.codeUnite)}</span></td>
+                <td><span class="pv-meta-label">Code unité</span><span class="pv-meta-val">${escapeHtml(codeUniteAff)}</span></td>
                 <td><span class="pv-meta-label">Nmr P.V.</span><span class="pv-meta-val">${escapeHtml(d.numPv)}</span></td>
                 <td><span class="pv-meta-label">Année</span><span class="pv-meta-val">${escapeHtml(String(d.annee))}</span></td>
                 <td><span class="pv-meta-label">Nmr dossier justice</span><span class="pv-meta-val">${escapeHtml(d.dossierJustice || '')}</span></td>
