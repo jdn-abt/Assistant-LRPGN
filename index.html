@@ -475,6 +475,8 @@
     padding: 2px 6px;
     margin: 8px 0 5px 0;
     text-transform: uppercase;
+    break-inside: avoid;
+    page-break-inside: avoid;
     break-after: avoid;
     page-break-after: avoid;
     -webkit-print-color-adjust: exact;
@@ -1752,46 +1754,75 @@
 
     target.querySelectorAll('.pv-continuation-header').forEach(el => el.remove());
 
-    const mmToPx = 96 / 25.4;
-    const pageHeightPx = 277 * mmToPx;
+    // Mesure fiable sur une page A4 portrait (hauteur utile ~255mm avec marges d'impression)
+    const probe = document.createElement('div');
+    probe.style.width = '186mm';
+    probe.style.height = '255mm';
+    probe.style.position = 'absolute';
+    probe.style.visibility = 'hidden';
+    probe.style.pointerEvents = 'none';
+    document.body.appendChild(probe);
+    const pageHeightPx = probe.getBoundingClientRect().height || 960;
+    document.body.removeChild(probe);
 
-    const totalHeight = target.scrollHeight;
-    const totalPages = Math.max(1, Math.ceil(totalHeight / pageHeightPx));
+    const prevWidth = target.style.width;
+    const prevMinHeight = target.style.minHeight;
+    target.style.width = '186mm';
+    target.style.minHeight = '0';
+
+    const children = Array.from(target.children);
+    let currentPage = 1;
+    let pageStartOffset = 0;
+
+    const rawHeight = target.scrollHeight;
+    let totalPages = Math.max(1, Math.ceil(rawHeight / pageHeightPx));
 
     const feuilletMain = target.querySelector('.pv-pieces-row .pv-meta-val');
     if (feuilletMain) {
       feuilletMain.textContent = `1 / ${totalPages}`;
     }
 
-    if (totalPages <= 1) return;
+    if (totalPages > 1) {
+      for (let i = 0; i < children.length; i++) {
+        const el = children[i];
+        const elBottom = el.offsetTop + el.offsetHeight;
 
-    const children = Array.from(target.children);
-    let currentPage = 1;
+        if (elBottom - pageStartOffset > pageHeightPx) {
+          currentPage += 1;
+          pageStartOffset = el.offsetTop;
 
-    for (let i = 0; i < children.length; i++) {
-      const el = children[i];
-      const bottomPos = el.offsetTop + el.offsetHeight;
-      const neededPage = Math.floor(bottomPos / pageHeightPx) + 1;
-
-      if (neededPage > currentPage && neededPage <= totalPages) {
-        currentPage = neededPage;
-        const banner = document.createElement('div');
-        banner.className = 'pv-continuation-header';
-        banner.innerHTML = `
-          <div class="pv-continuation-row">
-            <div class="pv-continuation-meta">
-              <span>Unité : ${escapeHtml(codeUniteAff)}</span>
-              <span>Nmr P.V. : ${escapeHtml(d.numPv)}</span>
-              <span>Année : ${escapeHtml(String(d.annee))}</span>
-              ${d.dossierJustice ? `<span>Dossier : ${escapeHtml(d.dossierJustice)}</span>` : ''}
-              ${d.numPiece ? `<span>Pièce : ${escapeHtml(d.numPiece)}</span>` : ''}
+          const banner = document.createElement('div');
+          banner.className = 'pv-continuation-header';
+          banner.innerHTML = `
+            <div class="pv-continuation-row">
+              <div class="pv-continuation-meta">
+                <span>Unité : ${escapeHtml(codeUniteAff)}</span>
+                <span>Nmr P.V. : ${escapeHtml(d.numPv)}</span>
+                <span>Année : ${escapeHtml(String(d.annee))}</span>
+                ${d.dossierJustice ? `<span>Dossier : ${escapeHtml(d.dossierJustice)}</span>` : ''}
+                ${d.numPiece ? `<span>Pièce : ${escapeHtml(d.numPiece)}</span>` : ''}
+              </div>
+              <div><strong>N° feuillet : ${currentPage} / ${totalPages}</strong></div>
             </div>
-            <div><strong>N° feuillet : ${currentPage} / ${totalPages}</strong></div>
-          </div>
-        `;
-        target.insertBefore(banner, el);
+          `;
+          target.insertBefore(banner, el);
+        }
+      }
+
+      const finalPages = Math.max(currentPage, Math.ceil(target.scrollHeight / pageHeightPx));
+      if (finalPages !== totalPages) {
+        totalPages = finalPages;
+        if (feuilletMain) feuilletMain.textContent = `1 / ${totalPages}`;
+        target.querySelectorAll('.pv-continuation-header').forEach((b, idx) => {
+          const pageNum = idx + 2;
+          const rightBox = b.querySelector('.pv-continuation-row > div:last-child strong');
+          if (rightBox) rightBox.textContent = `N° feuillet : ${pageNum} / ${totalPages}`;
+        });
       }
     }
+
+    target.style.width = prevWidth;
+    target.style.minHeight = prevMinHeight;
   }
 
   function renderPVDocument(d) {
@@ -1831,7 +1862,6 @@
       </table>
     `;
 
-    // Compléments automatiques issus des cases à cocher
     let diligencesAuto = [];
     if (d.checkPhotos) {
       diligencesAuto.push('- Des prises de vues photographiques des lieux et constatations sont effectuées.');
@@ -1933,7 +1963,6 @@
         </div>
       `;
     } else {
-      // PV 2 ou PV 3 (Transport, constatations et mesures prises)
       const saisinePhrase = d.saisineType === 'corg'
         ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${infTexte} sis ${adrTexte}.`
         : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative sur les lieux de ${infTexte} sis ${adrTexte}.`;
