@@ -725,10 +725,10 @@
       <div class="pv-grid">
         <div class="pv-choice">
           <div>
-            <h4>1. PV d'interpellation et de mise à disposition</h4>
-            <p>Article 73 CPP — Constatation d'infraction flagrante, identité complète de la personne mise en cause, fouille de sûreté et conduite devant l'OPJ.</p>
+            <h4>1. PV de transport, constatations et mesures prises — Constatations</h4>
+            <p>Enquête de flagrance — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
           </div>
-          <button class="btn btn-primary" onclick="startNewPV('interpellation')">Rédiger ce PV</button>
+          <button class="btn btn-primary" onclick="startNewPV('transport_constat')">Rédiger ce PV</button>
         </div>
 
         <div class="pv-choice">
@@ -741,10 +741,10 @@
 
         <div class="pv-choice">
           <div>
-            <h4>3. PV de transport, constatations et mesures prises — Constatations</h4>
-            <p>Enquête de flagrance — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
+            <h4>3. PV d'interpellation et de mise à disposition</h4>
+            <p>Article 73 CPP — Seulement pour les APJ — Constatation d'infraction flagrante, identité complète de la personne mise en cause, fouille de sûreté et conduite devant l'OPJ.</p>
           </div>
-          <button class="btn btn-primary" onclick="startNewPV('transport_constat')">Rédiger ce PV</button>
+          <button class="btn btn-primary" onclick="startNewPV('interpellation')">Rédiger ce PV</button>
         </div>
       </div>
     </div>
@@ -1498,7 +1498,7 @@
       opjIdentite: '',
       opjUnite: '',
       opjDecision: '',
-      // PV 1
+      // PV 3 (interpellation)
       idSexe: 'M',
       idNom: '',
       idPrenom: '',
@@ -1522,7 +1522,7 @@
       pv1OpjNom: '',
       pv1OpjUnite: '',
       pv1OpjCommune: s.residence,
-      // PV 2 & 3
+      // PV 1 & 2 (transport)
       trArrivee: '',
       trMesures: '',
       trEtatLieux: '',
@@ -1544,9 +1544,9 @@
     populateUnitesDropdown();
 
     const titles = {
-      interpellation: '1. PV d\'interpellation et de mise à disposition',
+      transport_constat: '1. PV de transport, constatations et mesures prises — Constatations',
       transport_interp: '2. PV de transport, constatations et mesures prises — Interpellation',
-      transport_constat: '3. PV de transport, constatations et mesures prises — Constatations'
+      interpellation: '3. PV d\'interpellation et de mise à disposition'
     };
     document.getElementById('editor-heading').textContent = titles[data.type] || 'Rédaction du PV';
     const badge = document.getElementById('editor-status-badge');
@@ -1583,7 +1583,7 @@
     if (data.opjUnite) document.getElementById('f-opj-unite').value = data.opjUnite;
     document.getElementById('f-opj-decision').value = data.opjDecision || '';
 
-    // PV 1
+    // PV interpellation
     document.getElementById('id-sexe').value = data.idSexe;
     document.getElementById('id-nom').value = data.idNom;
     document.getElementById('id-prenom').value = data.idPrenom;
@@ -1608,7 +1608,7 @@
     document.getElementById('pv1-opj-unite').value = data.pv1OpjUnite;
     document.getElementById('pv1-opj-commune').value = data.pv1OpjCommune;
 
-    // Placeholders gris selon le type de PV 2 / 3
+    // Placeholders gris selon le type de PV transport
     const corpsTa = document.getElementById('tr-corps');
     corpsTa.placeholder = data.type === 'transport_interp'
       ? '- Description de la scène :\n- Description des raisons et conditions de l\'interpellation :\n- Date, heure et adresse précise de l\'arrestation :\n- Identité complète de la personne interpellée :\n- Description de l\'état physique de la personne :'
@@ -1619,7 +1619,7 @@
       ? '- Destination donnée à la personne interpellée : transport immédiat à l\'OPJ-TC pour notification des droits\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :'
       : '- Destination donnée à la personne interpellée :\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :';
 
-    // PV 2 & 3
+    // PV transport
     document.getElementById('tr-arrivee').value = data.trArrivee;
     document.getElementById('tr-mesures').value = data.trMesures;
     document.getElementById('tr-etat-lieux').value = data.trEtatLieux;
@@ -1690,7 +1690,7 @@
       opjIdentite: document.getElementById('f-opj-identite').value.trim(),
       opjUnite: document.getElementById('f-opj-unite').value,
       opjDecision: document.getElementById('f-opj-decision').value.trim(),
-      // PV 1
+      // PV interpellation
       idSexe: document.getElementById('id-sexe').value,
       idNom: document.getElementById('id-nom').value.trim().toUpperCase(),
       idPrenom: document.getElementById('id-prenom').value.trim(),
@@ -1714,7 +1714,7 @@
       pv1OpjNom: document.getElementById('pv1-opj-nom').value.trim(),
       pv1OpjUnite: document.getElementById('pv1-opj-unite').value.trim(),
       pv1OpjCommune: document.getElementById('pv1-opj-commune').value.trim(),
-      // PV 2 & 3
+      // PV transport
       trArrivee: document.getElementById('tr-arrivee').value.trim(),
       trMesures: document.getElementById('tr-mesures').value.trim(),
       trEtatLieux: document.getElementById('tr-etat-lieux').value.trim(),
@@ -1803,9 +1803,9 @@
       return;
     }
     const labels = {
-      interpellation: 'PV Interpellation & MAD',
+      transport_constat: 'PV Transport (Constatations)',
       transport_interp: 'PV Transport (Interpellation)',
-      transport_constat: 'PV Transport (Constatations)'
+      interpellation: 'PV Interpellation & MAD'
     };
 
     let html = `<table class="list-table">
