@@ -869,7 +869,7 @@
         <div class="form-section">
           <div class="form-section-title">Diligences &amp; Comptes-rendus rapides</div>
 
-          <label class="checkbox-card">
+          <label id="card-check-photos" class="checkbox-card">
             <input type="checkbox" id="f-check-photos">
             <div>
               <strong>Prises de vues photographiques effectuées</strong>
@@ -970,8 +970,8 @@
                 <input type="text" id="id-lieu-naiss" placeholder="Ex : LA ROCHE SUR YON 85000">
               </div>
               <div class="form-group">
-                <label for="id-pays-naiss">Pays &amp; Code INSEE</label>
-                <input type="text" id="id-pays-naiss" value="France - 85191">
+                <label for="id-pays-naiss">Pays de naissance</label>
+                <input type="text" id="id-pays-naiss" value="France">
               </div>
             </div>
 
@@ -996,8 +996,8 @@
                 <input type="text" id="id-commune-res" placeholder="Ex : LA ROCHE SUR YON 85000">
               </div>
               <div class="form-group">
-                <label for="id-pays-res">Pays &amp; INSEE résidence</label>
-                <input type="text" id="id-pays-res" value="France - 85191">
+                <label for="id-pays-res">Pays de résidence</label>
+                <input type="text" id="id-pays-res" value="France">
               </div>
             </div>
 
@@ -1020,13 +1020,6 @@
               <div class="form-group">
                 <label for="id-email">E-mail</label>
                 <input type="text" id="id-email">
-              </div>
-              <div class="form-group">
-                <label for="id-portalis">Consentement Portalis</label>
-                <select id="id-portalis">
-                  <option value="non">non</option>
-                  <option value="oui">oui</option>
-                </select>
               </div>
             </div>
           </div>
@@ -1513,17 +1506,16 @@
       idValidite: 'Identité déclarée',
       idDdn: '',
       idLieuNaiss: '',
-      idPaysNaiss: 'France - ',
+      idPaysNaiss: 'France',
       idPere: '',
       idMere: '',
       idAdresse: '',
       idCommuneRes: s.residence,
-      idPaysRes: 'France - 85191',
+      idPaysRes: 'France',
       idTel: '',
       idProfession: 'SANS PROFESSION',
       idNationalite: 'Française',
       idEmail: '',
-      idPortalis: 'non',
       pv1Raisons: '',
       pv1DateOpj: today,
       pv1HeureOpj: now,
@@ -1583,7 +1575,7 @@
     document.getElementById('f-adresse-faits').value = data.adresseFaits;
     document.getElementById('f-saisine-details').value = data.saisineDetails;
 
-    document.getElementById('f-check-photos').checked = !!data.checkPhotos;
+    document.getElementById('f-check-photos').checked = data.type === 'interpellation' ? false : !!data.checkPhotos;
     document.getElementById('f-check-opj').checked = !!data.checkOpj;
     document.getElementById('f-opj-heure').value = data.opjHeure || '';
     document.getElementById('f-opj-qualite').value = data.opjQualite || 'OPJ-TC';
@@ -1599,17 +1591,16 @@
     document.getElementById('id-validite').value = data.idValidite;
     document.getElementById('id-ddn').value = data.idDdn;
     document.getElementById('id-lieu-naiss').value = data.idLieuNaiss;
-    document.getElementById('id-pays-naiss').value = data.idPaysNaiss;
+    document.getElementById('id-pays-naiss').value = (data.idPaysNaiss || 'France').split('-')[0].trim();
     document.getElementById('id-pere').value = data.idPere;
     document.getElementById('id-mere').value = data.idMere;
     document.getElementById('id-adresse').value = data.idAdresse;
     document.getElementById('id-commune-res').value = data.idCommuneRes;
-    document.getElementById('id-pays-res').value = data.idPaysRes;
+    document.getElementById('id-pays-res').value = (data.idPaysRes || 'France').split('-')[0].trim();
     document.getElementById('id-tel').value = data.idTel;
     document.getElementById('id-profession').value = data.idProfession;
     document.getElementById('id-nationalite').value = data.idNationalite;
     document.getElementById('id-email').value = data.idEmail;
-    document.getElementById('id-portalis').value = data.idPortalis;
     document.getElementById('pv1-raisons').value = data.pv1Raisons;
     document.getElementById('pv1-date-opj').value = data.pv1DateOpj;
     document.getElementById('pv1-heure-opj').value = data.pv1HeureOpj;
@@ -1654,6 +1645,12 @@
     document.getElementById('group-lieu-redac').style.display = isPv1 ? 'flex' : 'none';
     document.getElementById('group-saisine-details').style.display = isPv1 ? 'none' : 'flex';
 
+    const photoCard = document.getElementById('card-check-photos');
+    if (photoCard) {
+      photoCard.style.display = isPv1 ? 'none' : 'flex';
+      if (isPv1) document.getElementById('f-check-photos').checked = false;
+    }
+
     const opjChecked = document.getElementById('f-check-opj').checked;
     document.getElementById('cond-opj-box').classList.toggle('visible', opjChecked);
   }
@@ -1661,10 +1658,12 @@
   function collectFormData(statusOverride) {
     const prevStatus = currentPV ? currentPV.status : 'draft';
     const s = getSettings();
+    const type = document.getElementById('pv-type').value;
+    const isPv1 = type === 'interpellation';
     const codeUniteVal = document.getElementById('f-code-unite').value.trim() || s.codeUnite;
     return {
       id: document.getElementById('pv-id').value || ('pv_' + Date.now()),
-      type: document.getElementById('pv-type').value,
+      type: type,
       status: statusOverride || prevStatus,
       updatedAt: new Date().toISOString(),
       codeUnite: codeUniteVal,
@@ -1684,7 +1683,7 @@
       infraction: document.getElementById('f-infraction').value.trim(),
       adresseFaits: document.getElementById('f-adresse-faits').value.trim(),
       saisineDetails: document.getElementById('f-saisine-details').value.trim(),
-      checkPhotos: document.getElementById('f-check-photos').checked,
+      checkPhotos: isPv1 ? false : document.getElementById('f-check-photos').checked,
       checkOpj: document.getElementById('f-check-opj').checked,
       opjHeure: document.getElementById('f-opj-heure').value,
       opjQualite: document.getElementById('f-opj-qualite').value,
@@ -1709,7 +1708,6 @@
       idProfession: document.getElementById('id-profession').value.trim(),
       idNationalite: document.getElementById('id-nationalite').value.trim(),
       idEmail: document.getElementById('id-email').value.trim(),
-      idPortalis: document.getElementById('id-portalis').value,
       pv1Raisons: document.getElementById('pv1-raisons').value.trim(),
       pv1DateOpj: document.getElementById('pv1-date-opj').value,
       pv1HeureOpj: document.getElementById('pv1-heure-opj').value,
@@ -2098,7 +2096,7 @@
     `;
 
     let diligencesAuto = [];
-    if (d.checkPhotos) {
+    if (!isPv1 && d.checkPhotos) {
       diligencesAuto.push('- Des prises de vues photographiques des lieux et constatations sont effectuées.');
     }
     if (d.checkOpj) {
@@ -2125,8 +2123,8 @@
         ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG et nous trouvant ${adrTexte}, constatons l'infraction flagrante suivante : ${infTexte}.`
         : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative et nous trouvant ${adrTexte}, constatons l'infraction flagrante suivante : ${infTexte}.`;
 
-      const [paysNaiss, inseeNaiss] = (d.idPaysNaiss || '').split('-').map(x => x.trim());
-      const [paysRes, inseeRes] = (d.idPaysRes || '').split('-').map(x => x.trim());
+      const paysNaissClean = (d.idPaysNaiss || '').split('-')[0].trim();
+      const paysResClean = (d.idPaysRes || '').split('-')[0].trim();
 
       const raisonsBloc = [d.pv1Raisons, ...diligencesAuto].filter(Boolean).join('\n');
 
@@ -2145,42 +2143,39 @@
         </div>
 
         <table class="pv-identity-table">
-          <tr><th colspan="4">IDENTITE DE LA PERSONNE MISE EN CAUSE</th></tr>
+          <tr><th colspan="3">IDENTITE DE LA PERSONNE MISE EN CAUSE</th></tr>
           <tr>
-            <td style="width:12%;"><span class="id-lbl">Sexe</span><span class="id-val">${escapeHtml(d.idSexe)}</span></td>
-            <td style="width:38%;"><span class="id-lbl">Nom</span><span class="id-val">${escapeHtml(d.idNom)}</span></td>
-            <td colspan="2"><span class="id-lbl">Prénom</span><span class="id-val">${escapeHtml(d.idPrenom)}</span></td>
+            <td style="width:14%;"><span class="id-lbl">Sexe</span><span class="id-val">${escapeHtml(d.idSexe)}</span></td>
+            <td style="width:43%;"><span class="id-lbl">Nom</span><span class="id-val">${escapeHtml(d.idNom)}</span></td>
+            <td style="width:43%;"><span class="id-lbl">Prénom</span><span class="id-val">${escapeHtml(d.idPrenom)}</span></td>
           </tr>
           <tr>
             <td colspan="2"><span class="id-lbl">Situation de famille</span><span class="id-val">${escapeHtml(d.idSituation)}</span></td>
-            <td colspan="2"><span class="id-lbl">Validité état-civil</span><span class="id-val">${escapeHtml(d.idValidite)}</span></td>
+            <td><span class="id-lbl">Validité état-civil</span><span class="id-val">${escapeHtml(d.idValidite)}</span></td>
           </tr>
           <tr>
             <td><span class="id-lbl">Date naissance</span><span class="id-val">${formatDateFR(d.idDdn)}</span></td>
             <td><span class="id-lbl">Commune naissance et Code Postal</span><span class="id-val">${escapeHtml(d.idLieuNaiss)}</span></td>
-            <td><span class="id-lbl">Pays</span><span class="id-val">${escapeHtml(paysNaiss || '')}</span></td>
-            <td><span class="id-lbl">INSEE</span><span class="id-val">${escapeHtml(inseeNaiss || '')}</span></td>
+            <td><span class="id-lbl">Pays</span><span class="id-val">${escapeHtml(paysNaissClean)}</span></td>
           </tr>
           <tr>
             <td colspan="2"><span class="id-lbl">Fils/Fille de</span><span class="id-val">${escapeHtml(d.idPere)}</span></td>
-            <td colspan="2"><span class="id-lbl">et de</span><span class="id-val">${escapeHtml(d.idMere)}</span></td>
+            <td><span class="id-lbl">et de</span><span class="id-val">${escapeHtml(d.idMere)}</span></td>
           </tr>
           <tr>
-            <td colspan="4"><span class="id-lbl">Adresse</span><span class="id-val">${escapeHtml(d.idAdresse)}</span></td>
+            <td colspan="3"><span class="id-lbl">Adresse</span><span class="id-val">${escapeHtml(d.idAdresse)}</span></td>
           </tr>
           <tr>
             <td colspan="2"><span class="id-lbl">Commune résidence et Code Postal</span><span class="id-val">${escapeHtml(d.idCommuneRes)}</span></td>
-            <td><span class="id-lbl">Pays</span><span class="id-val">${escapeHtml(paysRes || '')}</span></td>
-            <td><span class="id-lbl">INSEE</span><span class="id-val">${escapeHtml(inseeRes || '')}</span></td>
+            <td><span class="id-lbl">Pays</span><span class="id-val">${escapeHtml(paysResClean)}</span></td>
           </tr>
           <tr>
-            <td colspan="2"><span class="id-lbl">N° de téléphone / portable</span><span class="id-val">${escapeHtml(d.idTel)}</span></td>
+            <td><span class="id-lbl">N° de téléphone / portable</span><span class="id-val">${escapeHtml(d.idTel)}</span></td>
             <td><span class="id-lbl">Profession</span><span class="id-val">${escapeHtml(d.idProfession)}</span></td>
             <td><span class="id-lbl">Nationalité</span><span class="id-val">${escapeHtml(d.idNationalite)}</span></td>
           </tr>
           <tr>
-            <td colspan="2"><span class="id-lbl">e-m@il</span><span class="id-val">${escapeHtml(d.idEmail)}</span></td>
-            <td colspan="2"><span class="id-lbl">Consentement Portalis</span><span class="id-val">${escapeHtml(d.idPortalis)}</span></td>
+            <td colspan="3"><span class="id-lbl">e-m@il</span><span class="id-val">${escapeHtml(d.idEmail)}</span></td>
           </tr>
         </table>
 
