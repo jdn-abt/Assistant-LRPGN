@@ -424,6 +424,46 @@
     min-width: 68px;
   }
 
+  .pv-continuation-header {
+    border: 1px solid #000;
+    padding: 3px 6px;
+    margin: 10px 0 8px 0;
+    font-size: 8.2pt;
+    background: #f5f5f5;
+    break-before: page;
+    page-break-before: always;
+    break-after: avoid;
+    page-break-after: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .pv-continuation-header:first-of-type {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  .pv-continuation-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pv-continuation-meta {
+    display: flex;
+    gap: 10px;
+    font-weight: bold;
+  }
+
+  @media screen {
+    .pv-continuation-header {
+      margin-top: 16px;
+      border-top: 2px dashed #555;
+    }
+  }
+
   .pv-bandeau {
     background: #e3e3e3;
     border-top: 1px solid #000;
@@ -1208,7 +1248,13 @@
     if (tab) tab.classList.add('active');
 
     if (viewName === 'home') renderSavedList();
-    if (viewName === 'preview' && currentPV) renderPVDocument(currentPV);
+    if (viewName === 'preview' && currentPV) {
+      renderPVDocument(currentPV);
+      requestAnimationFrame(() => {
+        const s = getSettings();
+        updatePaginationAndContinuationHeaders(currentPV, currentPV.codeUnite || s.codeUnite);
+      });
+    }
   }
 
   /* ---------------- NOUVEAU PV / ÉDITION ---------------- */
@@ -1653,10 +1699,17 @@
       currentSignatureDataUrl = canvas.toDataURL('image/png');
     }
     if (currentPV) {
+      const s = getSettings();
       renderPVDocument(currentPV);
+      requestAnimationFrame(() => {
+        updatePaginationAndContinuationHeaders(currentPV, currentPV.codeUnite || s.codeUnite);
+        closeSignatureModal();
+        setTimeout(() => window.print(), 120);
+      });
+    } else {
+      closeSignatureModal();
+      setTimeout(() => window.print(), 120);
     }
-    closeSignatureModal();
-    setTimeout(() => window.print(), 120);
   }
 
   /* ---------------- GÉNÉRATION DU RENDU DOCUMENT ---------------- */
@@ -1691,6 +1744,54 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function updatePaginationAndContinuationHeaders(d, codeUniteAff) {
+    const target = document.getElementById('pv-render-target');
+    if (!target) return;
+
+    target.querySelectorAll('.pv-continuation-header').forEach(el => el.remove());
+
+    const mmToPx = 96 / 25.4;
+    const pageHeightPx = 277 * mmToPx;
+
+    const totalHeight = target.scrollHeight;
+    const totalPages = Math.max(1, Math.ceil(totalHeight / pageHeightPx));
+
+    const feuilletMain = target.querySelector('.pv-pieces-row .pv-meta-val');
+    if (feuilletMain) {
+      feuilletMain.textContent = `1 / ${totalPages}`;
+    }
+
+    if (totalPages <= 1) return;
+
+    const children = Array.from(target.children);
+    let currentPage = 1;
+
+    for (let i = 0; i < children.length; i++) {
+      const el = children[i];
+      const bottomPos = el.offsetTop + el.offsetHeight;
+      const neededPage = Math.floor(bottomPos / pageHeightPx) + 1;
+
+      if (neededPage > currentPage && neededPage <= totalPages) {
+        currentPage = neededPage;
+        const banner = document.createElement('div');
+        banner.className = 'pv-continuation-header';
+        banner.innerHTML = `
+          <div class="pv-continuation-row">
+            <div class="pv-continuation-meta">
+              <span>Unité : ${escapeHtml(codeUniteAff)}</span>
+              <span>Nmr P.V. : ${escapeHtml(d.numPv)}</span>
+              <span>Année : ${escapeHtml(String(d.annee))}</span>
+              ${d.dossierJustice ? `<span>Dossier : ${escapeHtml(d.dossierJustice)}</span>` : ''}
+              ${d.numPiece ? `<span>Pièce : ${escapeHtml(d.numPiece)}</span>` : ''}
+            </div>
+            <div><strong>N° feuillet : ${currentPage} / ${totalPages}</strong></div>
+          </div>
+        `;
+        target.insertBefore(banner, el);
+      }
+    }
   }
 
   function renderPVDocument(d) {
