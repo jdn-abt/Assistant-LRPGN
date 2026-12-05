@@ -464,6 +464,11 @@
     }
   }
 
+  .pv-bandeau-group {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .pv-bandeau {
     background: #e3e3e3;
     border-top: 1px solid #000;
@@ -1748,80 +1753,95 @@
       .replace(/"/g, '&quot;');
   }
 
+  function renderSectionBlock(title, contentHtml) {
+    if (!contentHtml || !contentHtml.trim()) {
+      return `
+        <div class="pv-bandeau-group">
+          <div class="pv-bandeau">${escapeHtml(title)}</div>
+          <div class="pv-paragraph pv-indent"></div>
+        </div>
+      `;
+    }
+    const lines = contentHtml.split('\n');
+    const firstLine = escapeHtml(lines[0] || '');
+    const restLines = escapeHtml(lines.slice(1).join('\n'));
+    return `
+      <div class="pv-bandeau-group">
+        <div class="pv-bandeau">${escapeHtml(title)}</div>
+        <div class="pv-paragraph pv-indent">${firstLine}</div>
+      </div>
+      ${restLines ? `<div class="pv-paragraph pv-indent">${restLines}</div>` : ''}
+    `;
+  }
+
   function updatePaginationAndContinuationHeaders(d, codeUniteAff) {
     const target = document.getElementById('pv-render-target');
     if (!target) return;
 
     target.querySelectorAll('.pv-continuation-header').forEach(el => el.remove());
 
-    // Mesure fiable sur une page A4 portrait (hauteur utile ~255mm avec marges d'impression)
+    const prevWidth = target.style.width;
+    const prevMinHeight = target.style.minHeight;
+    const prevPadding = target.style.padding;
+
+    // Dimensions utiles A4 portrait (210mm x 297mm avec ~10mm marges)
+    target.style.width = '210mm';
+    target.style.padding = '10mm 12mm';
+    target.style.minHeight = '0';
+
     const probe = document.createElement('div');
-    probe.style.width = '186mm';
-    probe.style.height = '255mm';
+    probe.style.height = '270mm';
     probe.style.position = 'absolute';
     probe.style.visibility = 'hidden';
     probe.style.pointerEvents = 'none';
-    document.body.appendChild(probe);
-    const pageHeightPx = probe.getBoundingClientRect().height || 960;
-    document.body.removeChild(probe);
-
-    const prevWidth = target.style.width;
-    const prevMinHeight = target.style.minHeight;
-    target.style.width = '186mm';
-    target.style.minHeight = '0';
+    target.appendChild(probe);
+    const pageHeightPx = probe.getBoundingClientRect().height || 980;
+    target.removeChild(probe);
 
     const children = Array.from(target.children);
     let currentPage = 1;
-    let pageStartOffset = 0;
+    let pageTop = target.getBoundingClientRect().top + 38; // ~10mm padding haut
 
-    const rawHeight = target.scrollHeight;
-    let totalPages = Math.max(1, Math.ceil(rawHeight / pageHeightPx));
+    for (let i = 0; i < children.length; i++) {
+      const el = children[i];
+      const rect = el.getBoundingClientRect();
+      const relBottom = rect.bottom - pageTop;
 
-    const feuilletMain = target.querySelector('.pv-pieces-row .pv-meta-val');
+      if (relBottom > pageHeightPx) {
+        currentPage += 1;
+        const banner = document.createElement('div');
+        banner.className = 'pv-continuation-header';
+        banner.innerHTML = `
+          <div class="pv-continuation-row">
+            <div class="pv-continuation-meta">
+              <span>Unité : ${escapeHtml(codeUniteAff)}</span>
+              <span>Nmr P.V. : ${escapeHtml(d.numPv)}</span>
+              <span>Année : ${escapeHtml(String(d.annee))}</span>
+              ${d.dossierJustice ? `<span>Dossier : ${escapeHtml(d.dossierJustice)}</span>` : ''}
+              ${d.numPiece ? `<span>Pièce : ${escapeHtml(d.numPiece)}</span>` : ''}
+            </div>
+            <div class="pv-cont-page-label"><strong>N° feuillet : ${currentPage} / ?</strong></div>
+          </div>
+        `;
+        target.insertBefore(banner, el);
+        pageTop = banner.getBoundingClientRect().bottom + 4;
+      }
+    }
+
+    const totalPages = currentPage;
+    const feuilletMain = document.getElementById('pv-feuillet-principal');
     if (feuilletMain) {
       feuilletMain.textContent = `1 / ${totalPages}`;
     }
 
-    if (totalPages > 1) {
-      for (let i = 0; i < children.length; i++) {
-        const el = children[i];
-        const elBottom = el.offsetTop + el.offsetHeight;
-
-        if (elBottom - pageStartOffset > pageHeightPx) {
-          currentPage += 1;
-          pageStartOffset = el.offsetTop;
-
-          const banner = document.createElement('div');
-          banner.className = 'pv-continuation-header';
-          banner.innerHTML = `
-            <div class="pv-continuation-row">
-              <div class="pv-continuation-meta">
-                <span>Unité : ${escapeHtml(codeUniteAff)}</span>
-                <span>Nmr P.V. : ${escapeHtml(d.numPv)}</span>
-                <span>Année : ${escapeHtml(String(d.annee))}</span>
-                ${d.dossierJustice ? `<span>Dossier : ${escapeHtml(d.dossierJustice)}</span>` : ''}
-                ${d.numPiece ? `<span>Pièce : ${escapeHtml(d.numPiece)}</span>` : ''}
-              </div>
-              <div><strong>N° feuillet : ${currentPage} / ${totalPages}</strong></div>
-            </div>
-          `;
-          target.insertBefore(banner, el);
-        }
-      }
-
-      const finalPages = Math.max(currentPage, Math.ceil(target.scrollHeight / pageHeightPx));
-      if (finalPages !== totalPages) {
-        totalPages = finalPages;
-        if (feuilletMain) feuilletMain.textContent = `1 / ${totalPages}`;
-        target.querySelectorAll('.pv-continuation-header').forEach((b, idx) => {
-          const pageNum = idx + 2;
-          const rightBox = b.querySelector('.pv-continuation-row > div:last-child strong');
-          if (rightBox) rightBox.textContent = `N° feuillet : ${pageNum} / ${totalPages}`;
-        });
-      }
-    }
+    target.querySelectorAll('.pv-continuation-header').forEach((b, idx) => {
+      const pageNum = idx + 2;
+      const rightBox = b.querySelector('.pv-cont-page-label strong');
+      if (rightBox) rightBox.textContent = `N° feuillet : ${pageNum} / ${totalPages}`;
+    });
 
     target.style.width = prevWidth;
+    target.style.padding = prevPadding;
     target.style.minHeight = prevMinHeight;
   }
 
@@ -1855,7 +1875,7 @@
             <div class="pv-doc-type">${titreDoc}</div>
             <div class="pv-pieces-row">
               <div class="pv-small-box"><span class="pv-meta-label">Nmr pièce</span><span class="pv-meta-val">${escapeHtml(d.numPiece || '')}</span></div>
-              <div class="pv-small-box"><span class="pv-meta-label">N° feuillet</span><span class="pv-meta-val">1 / 1</span></div>
+              <div class="pv-small-box"><span class="pv-meta-label">N° feuillet</span><span id="pv-feuillet-principal" class="pv-meta-val">1 / 1</span></div>
             </div>
           </td>
         </tr>
@@ -1904,8 +1924,10 @@
 
         <div class="pv-paragraph pv-indent" style="margin-top:8px;">${saisineTexte}</div>
 
-        <div class="pv-bandeau">SAISINE</div>
-        <div class="pv-paragraph pv-indent">Vu l'article 73 du code de procédure pénale, nous procédons à l'interpellation de :</div>
+        <div class="pv-bandeau-group">
+          <div class="pv-bandeau">SAISINE</div>
+          <div class="pv-paragraph pv-indent">Vu l'article 73 du code de procédure pénale, nous procédons à l'interpellation de :</div>
+        </div>
 
         <table class="pv-identity-table">
           <tr><th colspan="4">IDENTITE DE LA PERSONNE MISE EN CAUSE</th></tr>
@@ -1952,8 +1974,10 @@
         <div class="pv-paragraph pv-indent">Une fouille sûreté destinée à retirer à l'individu les objets susceptibles d'être dangereux pour lui-même ou autrui a été exécutée. Elle n'a pas conduit à la découverte d'objets dangereux.</div>
         <div class="pv-paragraph pv-indent">Conformément aux dispositions de l'article 73 du code de procédure pénale, nous conduisons immédiatement la personne interpellée devant l'officier de police judiciaire le plus proche.</div>
 
-        <div class="pv-bandeau">CONDUITE DEVANT L'O.P.J</div>
-        <div class="pv-paragraph pv-indent">Le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}, l'intéressé est présenté devant :</div>
+        <div class="pv-bandeau-group">
+          <div class="pv-bandeau">CONDUITE DEVANT L'O.P.J</div>
+          <div class="pv-paragraph pv-indent">Le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}, l'intéressé est présenté devant :</div>
+        </div>
         <div class="pv-paragraph pv-indent">${escapeHtml(d.pv1OpjNom || '[GRADE PRÉNOM NOM OPJ]')}, Officier de Police Judiciaire à ${escapeHtml(d.pv1OpjUnite || '[UNITÉ]')}, territorialement compétent sur la commune de ${escapeHtml(d.pv1OpjCommune)} pour poursuite de l'enquête.</div>
 
         <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.pv1DateOpj, d.pv1HeureOpj)}.</div>
@@ -1967,6 +1991,7 @@
         ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${infTexte} sis ${adrTexte}.`
         : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative sur les lieux de ${infTexte} sis ${adrTexte}.`;
 
+      const saisineComplet = [saisinePhrase, d.saisineDetails].filter(Boolean).join('\n');
       const mesuresComplet = [d.trMesures, ...diligencesAuto].filter(Boolean).join('\n');
 
       target.innerHTML = `
@@ -1976,24 +2001,12 @@
         <div class="pv-paragraph">Vu les articles 16 à 19 et 53 à 67 du Code de Procédure Pénale.</div>
         <div class="pv-paragraph">Nous trouvant au bureau de notre unité à ${escapeHtml(s.residence)}, rapportons les opérations suivantes :</div>
 
-        <div class="pv-bandeau">SAISINE</div>
-        <div class="pv-paragraph pv-indent">${saisinePhrase}</div>
-        ${d.saisineDetails ? `<div class="pv-paragraph pv-indent">${escapeHtml(d.saisineDetails)}</div>` : ''}
-
-        <div class="pv-bandeau">SITUATION À L'ARRIVÉE DES ENQUÊTEURS</div>
-        <div class="pv-paragraph pv-indent">${escapeHtml(d.trArrivee)}</div>
-
-        <div class="pv-bandeau">MESURES PRISES</div>
-        <div class="pv-paragraph pv-indent">${escapeHtml(mesuresComplet)}</div>
-
-        <div class="pv-bandeau">ÉTAT DES LIEUX</div>
-        <div class="pv-paragraph pv-indent">${escapeHtml(d.trEtatLieux)}</div>
-
-        <div class="pv-bandeau">CORPS DU DÉLIT</div>
-        <div class="pv-paragraph pv-indent">${escapeHtml(d.trCorps)}</div>
-
-        <div class="pv-bandeau">MESURES DIVERSES</div>
-        <div class="pv-paragraph pv-indent">${escapeHtml(d.trDiverses)}</div>
+        ${renderSectionBlock('SAISINE', saisineComplet)}
+        ${renderSectionBlock('SITUATION À L\'ARRIVÉE DES ENQUÊTEURS', d.trArrivee)}
+        ${renderSectionBlock('MESURES PRISES', mesuresComplet)}
+        ${renderSectionBlock('ÉTAT DES LIEUX', d.trEtatLieux)}
+        ${renderSectionBlock('CORPS DU DÉLIT', d.trCorps)}
+        ${renderSectionBlock('MESURES DIVERSES', d.trDiverses)}
 
         <div class="pv-paragraph pv-indent" style="margin-top:8px;">Nos constatations prennent fin le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
 
