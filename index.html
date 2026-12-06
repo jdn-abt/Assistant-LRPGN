@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rédaction de Procès-Verbaux</title>
+<!-- Identité LRPGN Mobilité -->
+<link rel="icon" type="image/webp" href="logo-lrpgn-mobilite.webp">
+<link rel="apple-touch-icon" href="logo-lrpgn-mobilite.webp">
+
+<meta name="application-name" content="LRPGN Mobilité">
+<meta name="theme-color" content="#062653">
 <style>
   :root {
     --primary: #1b365d;
@@ -32,7 +38,7 @@
   header.topbar {
     background: var(--primary);
     color: #fff;
-    padding: 0.75rem 1.25rem;
+    padding: 0.6rem 1.25rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -42,6 +48,12 @@
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
   }
   .brand {
     font-weight: 700;
@@ -69,6 +81,27 @@
   .nav-tabs button.active, .nav-tabs button:hover {
     background: #fff;
     color: var(--primary);
+  }
+
+  .app-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 160px;
+    height: 160px;
+    margin: 20px auto;
+  }
+
+  .app-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  header.topbar .app-logo {
+    width: 44px;
+    height: 44px;
+    margin: 0;
   }
 
   main.container {
@@ -948,10 +981,18 @@
 
 <header class="topbar no-print">
   <div class="brand">Rédaction de Procès-Verbaux</div>
-  <nav class="nav-tabs">
-    <button id="tab-home" class="active" onclick="switchView('home')">Accueil &amp; Archives</button>
-    <button id="tab-settings" onclick="switchView('settings')">Paramétrage</button>
-  </nav>
+  <div class="topbar-right">
+    <nav class="nav-tabs">
+      <button id="tab-home" class="active" onclick="switchView('home')">Accueil &amp; Archives</button>
+      <button id="tab-settings" onclick="switchView('settings')">Paramétrage</button>
+    </nav>
+    <div class="app-logo">
+      <img
+          src="logo-lrpgn-mobilite.webp"
+          alt="LRPGN Mobilité"
+      >
+    </div>
+  </div>
 </header>
 
 <main class="container">
