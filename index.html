@@ -982,7 +982,15 @@
 
         <div class="pv-choice">
           <div>
-            <h4>3. PV d'interpellation et de mise à disposition</h4>
+            <h4>3. PV de Constatations - Police de la route</h4>
+            <p>Flagrance (OPJ) ou Préliminaire (OPJ / APJ sous contrôle d'un OPJ) — Rubriques Saisine et Constatations.</p>
+          </div>
+          <button class="btn btn-primary" onclick="startNewPV('police_route')">Rédiger ce PV</button>
+        </div>
+
+        <div class="pv-choice">
+          <div>
+            <h4>4. PV d'interpellation et de mise à disposition</h4>
             <p>Article 73 CPP — Seulement pour les APJ — Constatation d'infraction flagrante, identité complète de la personne mise en cause, fouille de sûreté et conduite devant l'OPJ.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('interpellation')">Rédiger ce PV</button>
@@ -990,18 +998,10 @@
 
         <div class="pv-choice">
           <div>
-            <h4>4. Planche photographique</h4>
+            <h4>5. Planche photographique</h4>
             <p>Page de garde avec unité, type d'enquête, affaire, numéro de PV, adresse et plan de localisation, suivie de feuillets à 3 photos légendées par page.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('planche_photo')">Rédiger cette planche</button>
-        </div>
-
-        <div class="pv-choice">
-          <div>
-            <h4>5. PV de Constatations - Police de la route</h4>
-            <p>Flagrance (OPJ) ou Préliminaire (OPJ / APJ sous contrôle d'un OPJ) — Rubriques Saisine et Constatations.</p>
-          </div>
-          <button class="btn btn-primary" onclick="startNewPV('police_route')">Rédiger ce PV</button>
         </div>
       </div>
     </div>
@@ -1027,7 +1027,7 @@
         <input type="hidden" id="pv-type">
 
         <!-- =====================================================
-             BLOC SPÉCIFIQUE 4 : PLANCHE PHOTOGRAPHIQUE
+             BLOC SPÉCIFIQUE 5 : PLANCHE PHOTOGRAPHIQUE
              ===================================================== -->
         <div id="block-planche" style="display:none;">
           <div class="form-section">
@@ -1095,7 +1095,7 @@
         </div>
 
         <!-- =====================================================
-             FORMULAIRE STANDARD POUR PV 1, 2, 3 ET 5 (POLICE ROUTE)
+             FORMULAIRE STANDARD POUR PV 1, 2, 3 ET 4 (POLICE ROUTE)
              ===================================================== -->
         <div id="block-standard-pv">
           <!-- Cartouche administratif -->
@@ -1204,7 +1204,7 @@
                 <input type="text" id="f-infraction" placeholder="Ex : vol par effraction, violences volontaires...">
               </div>
               <div class="form-group">
-                <label for="f-adresse-faits">Adresse précise de l'intervention / arrestation</label>
+                <label id="lbl-f-adresse-faits" for="f-adresse-faits">Adresse précise de l'intervention / arrestation</label>
                 <input type="text" id="f-adresse-faits" placeholder="Numéro, rue, commune">
               </div>
             </div>
@@ -1267,7 +1267,7 @@
           </div>
 
           <!-- =====================================================
-               BLOC SPÉCIFIQUE 5 : PV DE CONSTATATIONS - POLICE DE LA ROUTE
+               BLOC SPÉCIFIQUE 3 : PV DE CONSTATATIONS - POLICE DE LA ROUTE
                ===================================================== -->
           <div id="block-police-route" style="display:none;">
             <div class="form-section">
@@ -1372,7 +1372,7 @@
             </div>
           </div>
 
-          <!-- BLOC SPÉCIFIQUE PV 3 : INTERPELLATION ET MISE À DISPOSITION -->
+          <!-- BLOC SPÉCIFIQUE PV 4 : INTERPELLATION ET MISE À DISPOSITION -->
           <div id="block-pv1" style="display:none;">
             <div class="form-section">
               <div class="form-section-title">Identité de la personne mise en cause</div>
@@ -2465,9 +2465,9 @@
     const titles = {
       transport_constat: '1. PV de transport, constatations et mesures prises — Constatations',
       transport_interp: '2. PV de transport, constatations et mesures prises — Interpellation',
-      interpellation: '3. PV d\'interpellation et de mise à disposition',
-      planche_photo: '4. Planche photographique',
-      police_route: '5. PV de Constatations - Police de la route'
+      police_route: '3. PV de Constatations - Police de la route',
+      interpellation: '4. PV d\'interpellation et de mise à disposition',
+      planche_photo: '5. Planche photographique'
     };
     document.getElementById('editor-heading').textContent = titles[data.type] || 'Rédaction du PV';
     const badge = document.getElementById('editor-status-badge');
@@ -2490,7 +2490,7 @@
     renderPlancheMapPreview();
     renderPlanchePhotosThumbnails();
 
-    // Standard PV (1, 2, 3) & Cartouche commun
+    // Standard PV & Cartouche commun
     document.getElementById('f-code-unite').value = data.codeUnite || s.codeUnite;
     setCodeUniteLocked(!data.codeUniteCustom);
 
@@ -2516,6 +2516,13 @@
     document.getElementById('f-infraction').value = data.infraction;
     document.getElementById('f-adresse-faits').value = data.adresseFaits;
     document.getElementById('f-saisine-details').value = data.saisineDetails;
+
+    const adrLbl = document.getElementById('lbl-f-adresse-faits');
+    if (adrLbl) {
+      adrLbl.textContent = data.type === 'transport_constat'
+        ? "Adresse précise de l'intervention"
+        : "Adresse précise de l'intervention / arrestation";
+    }
 
     // Police de la route (dédié)
     document.getElementById('pr-date').value = data.prDate || data.dateFaits || getTodayISO();
@@ -2621,7 +2628,6 @@
       document.getElementById('block-police-route').style.display = isRoute ? 'block' : 'none';
       document.getElementById('block-transport').style.display = (!isPv1 && !isRoute) ? 'block' : 'none';
 
-      // Masquer les blocs saisine/faits génériques et le cartouche Diligences quand le bloc dédié police_route est actif
       const genericSaisineSection = document.getElementById('f-saisine-type').closest('.form-section');
       if (genericSaisineSection) genericSaisineSection.style.display = isRoute ? 'none' : 'block';
       const diligencesSection = document.getElementById('section-diligences');
@@ -2914,9 +2920,9 @@
     const labels = {
       transport_constat: 'PV Transport (Constatations)',
       transport_interp: 'PV Transport (Interpellation)',
+      police_route: 'PV Constatations - Police de la route',
       interpellation: 'PV Interpellation & MAD',
-      planche_photo: 'Planche photographique',
-      police_route: 'PV Constatations - Police de la route'
+      planche_photo: 'Planche photographique'
     };
 
     let html = `<table class="list-table">
