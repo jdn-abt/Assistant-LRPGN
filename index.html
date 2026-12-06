@@ -1459,7 +1459,7 @@
                 </div>
                 <div class="form-group">
                   <label for="id-pays-naiss">Pays de naissance</label>
-                  <input type="text" id="id-pays-naiss" value="France">
+                  <input type="text" id="id-pays-naiss" placeholder="Ex : France">
                 </div>
               </div>
 
@@ -1485,7 +1485,7 @@
                 </div>
                 <div class="form-group">
                   <label for="id-pays-res">Pays de résidence</label>
-                  <input type="text" id="id-pays-res" value="France">
+                  <input type="text" id="id-pays-res" placeholder="Ex : France">
                 </div>
               </div>
 
@@ -1496,11 +1496,11 @@
                 </div>
                 <div class="form-group">
                   <label for="id-profession">Profession</label>
-                  <input type="text" id="id-profession" value="SANS PROFESSION">
+                  <input type="text" id="id-profession" placeholder="Ex : SANS PROFESSION">
                 </div>
                 <div class="form-group">
                   <label for="id-nationalite">Nationalité</label>
-                  <input type="text" id="id-nationalite" value="Française">
+                  <input type="text" id="id-nationalite" placeholder="Ex : Française">
                 </div>
               </div>
 
@@ -1541,7 +1541,7 @@
                 </div>
                 <div class="form-group">
                   <label for="pv1-opj-commune">Commune de compétence</label>
-                  <input type="text" id="pv1-opj-commune" value="LA ROCHE SUR YON 85000">
+                  <input type="text" id="pv1-opj-commune" placeholder="Ex : LA ROCHE SUR YON 85000">
                 </div>
               </div>
             </div>
@@ -1733,12 +1733,13 @@
 
       <div class="form-group" style="margin-top:0.5rem;">
         <label for="cfg-unites-tc">Listing des unités TC de la circonscription (une unité par ligne)</label>
-        <textarea id="cfg-unites-tc" style="min-height:130px;"></textarea>
+        <textarea id="cfg-unites-tc" style="min-height:130px;" placeholder="Ex :&#10;BTA LA ROCHE SUR YON&#10;BR LA ROCHE SUR YON"></textarea>
         <span class="helper">Cette liste alimentera le menu déroulant lors de l'avis à l'OPJ-TC ou gradé de permanence.</span>
       </div>
 
-      <div class="action-bar">
-        <button class="btn btn-primary" onclick="saveSettings()">Enregistrer les paramètres</button>
+      <div class="action-bar" style="flex-direction:column; align-items:flex-end;">
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">Enregistrer les paramètres</button>
+        <button type="button" class="btn btn-danger" onclick="resetSettings()">Réinitialiser</button>
       </div>
     </div>
   </section>
@@ -1766,18 +1767,15 @@
   const STORAGE_RECORDS  = 'gnd_pv_records_v1';
 
   const DEFAULT_SETTINGS = {
-    grade: 'Grade',
-    prenom: 'Prénom',
-    nom: 'NOM',
-    qualite: 'Officier / Agent de Police Judiciaire',
-    compagnie: 'Compagnie de Gendarmerie Départementale de X',
-    unite: 'UNITE',
-    residence: 'VILLE 00000',
-    codeUnite: '00000',
-    unitesTC: [
-      'BTA X',
-      'COB X',
-    ].join('\n')
+    grade: '',
+    prenom: '',
+    nom: '',
+    qualite: 'Agent de Police Judiciaire',
+    compagnie: '',
+    unite: '',
+    residence: '',
+    codeUnite: '',
+    unitesTC: ''
   };
 
   let currentPV = null;
@@ -1837,6 +1835,13 @@
     localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s));
     populateUnitesDropdown();
     alert('Paramètres enregistrés avec succès.');
+  }
+
+  function resetSettings() {
+    if (!confirm('Réinitialiser tous les champs du rédacteur et de l\'unité ?')) return;
+    localStorage.removeItem(STORAGE_SETTINGS);
+    loadSettingsToForm();
+    alert('Les paramètres du rédacteur et de l\'unité ont été réinitialisés.');
   }
 
   function populateUnitesDropdown() {
@@ -2397,7 +2402,7 @@
       dateRedac: today,
       heureRedac: now,
       redacteur: redacteur,
-      lieuRedac: 'au bureau de notre unité à ' + s.residence,
+      lieuRedac: s.residence ? ('au bureau de notre unité à ' + s.residence) : '',
       typeEnquete: 'flagrance',
       qualiteRedac: 'opj',
       opjControle: '',
@@ -2434,7 +2439,7 @@
       prHeureFin: now,
       routePhotos: [],
       // Planche photographique
-      plUnite: s.unite || 'PSIG LA-ROCHE-SUR-YON',
+      plUnite: s.unite || '',
       plEnquete: 'ENQUETE PRELIMINAIRE',
       plAffaire: '',
       plNumPv: '',
@@ -2451,15 +2456,15 @@
       idValidite: 'Identité déclarée',
       idDdn: '',
       idLieuNaiss: '',
-      idPaysNaiss: 'France',
+      idPaysNaiss: '',
       idPere: '',
       idMere: '',
       idAdresse: '',
       idCommuneRes: s.residence,
-      idPaysRes: 'France',
+      idPaysRes: '',
       idTel: '',
-      idProfession: 'SANS PROFESSION',
-      idNationalite: 'Française',
+      idProfession: '',
+      idNationalite: '',
       idEmail: '',
       pv1Raisons: '',
       pv1DateOpj: today,
@@ -2585,12 +2590,12 @@
     document.getElementById('id-validite').value = data.idValidite;
     document.getElementById('id-ddn').value = data.idDdn;
     document.getElementById('id-lieu-naiss').value = data.idLieuNaiss;
-    document.getElementById('id-pays-naiss').value = (data.idPaysNaiss || 'France').split('-')[0].trim();
+    document.getElementById('id-pays-naiss').value = (data.idPaysNaiss || '').split('-')[0].trim();
     document.getElementById('id-pere').value = data.idPere;
     document.getElementById('id-mere').value = data.idMere;
     document.getElementById('id-adresse').value = data.idAdresse;
     document.getElementById('id-commune-res').value = data.idCommuneRes;
-    document.getElementById('id-pays-res').value = (data.idPaysRes || 'France').split('-')[0].trim();
+    document.getElementById('id-pays-res').value = (data.idPaysRes || '').split('-')[0].trim();
     document.getElementById('id-tel').value = data.idTel;
     document.getElementById('id-profession').value = data.idProfession;
     document.getElementById('id-nationalite').value = data.idNationalite;
