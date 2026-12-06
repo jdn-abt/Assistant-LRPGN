@@ -967,7 +967,7 @@
         <div class="pv-choice">
           <div>
             <h4>1. PV de transport, constatations et mesures prises — Constatations</h4>
-            <p>Enquête de flagrance — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
+            <p>Enquête de flagrance ou préliminaire — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('transport_constat')">Rédiger ce PV</button>
         </div>
@@ -1136,6 +1136,27 @@
               <div class="form-group" id="group-lieu-redac">
                 <label for="f-lieu-redac">Lieu de rédaction</label>
                 <input type="text" id="f-lieu-redac" placeholder="Ex : au bureau de notre unité à LA ROCHE SUR YON">
+              </div>
+            </div>
+
+            <div class="form-row" id="group-constat-enquete" style="display:none;">
+              <div class="form-group">
+                <label for="f-type-enquete">Type d'enquête</label>
+                <select id="f-type-enquete" onchange="updateFormVisibility()">
+                  <option value="flagrance">Enquête de Flagrance</option>
+                  <option value="preliminaire">Enquête Préliminaire</option>
+                </select>
+              </div>
+              <div class="form-group" id="group-qualite-redac" style="display:none;">
+                <label for="f-qualite-redac">Qualité du rédacteur</label>
+                <select id="f-qualite-redac" onchange="updateFormVisibility()">
+                  <option value="opj">Officier de Police Judiciaire (OPJ)</option>
+                  <option value="apj">Agent de Police Judiciaire (APJ)</option>
+                </select>
+              </div>
+              <div class="form-group" id="group-opj-controle" style="display:none;">
+                <label for="f-opj-controle">OPJ de contrôle (Grade Prénom NOM)</label>
+                <input type="text" id="f-opj-controle" placeholder="Ex : Adjudant-chef Pierre MARTIN">
               </div>
             </div>
           </div>
@@ -1697,6 +1718,13 @@
     return window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
+  function capitalizeSentences(text) {
+    if (!text) return '';
+    return text.replace(/(^\s*|[.!?]\s+|\n\s*)([a-zàâäéèêëîïôöùûüç])/g, (match, prefix, letter) => {
+      return prefix + letter.toUpperCase();
+    });
+  }
+
   function stopDictation() {
     if (activeRecognition) {
       try {
@@ -1753,7 +1781,7 @@
 
     btn.classList.add('recording');
     btn.textContent = '⏹ Arrêter';
-    if (statusEl) statusEl.textContent = 'Écoute en cours... parlez clairement.';
+    if (statusEl) statusEl.textContent = 'Écoute en cours... majuscules auto en début de phrase.';
 
     recognition.onresult = (event) => {
       let finalTranscript = '';
@@ -1768,9 +1796,20 @@
         }
       }
 
-      const spoken = (finalTranscript + ' ' + interimTranscript).trim();
-      const separator = micBaseText && !/\s$/.test(micBaseText) ? ' ' : '';
-      textarea.value = micBaseText + (spoken ? separator + spoken : '');
+      let spoken = (finalTranscript + ' ' + interimTranscript).trim();
+      if (!spoken) return;
+
+      const hasExistingContent = micBaseText.trim().length > 0;
+      let separator = '';
+      if (hasExistingContent) {
+        separator = /\s$/.test(micBaseText) ? '' : ' ';
+        if (!/[.!?]\s*$/.test(micBaseText) && !/\n\s*$/.test(micBaseText)) {
+          spoken = spoken.charAt(0).toLowerCase() + spoken.slice(1);
+        }
+      }
+
+      const combined = micBaseText + separator + spoken;
+      textarea.value = capitalizeSentences(combined);
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
     };
 
@@ -1983,6 +2022,9 @@
     const photosList = Array.isArray(d.plPhotos) ? d.plPhotos : planchePhotos;
     const mapSrc = d.plMapSrc || plancheMapDataUrl;
 
+    const photoPagesCount = Math.ceil(photosList.length / 3);
+    const totalSheets = 1 + photoPagesCount;
+
     const pieceHeaderPart = pieceText ? ` - Pièce n° ${pieceText}` : '';
     const pvHeaderPart = numPvText
       ? `PV n° ${numPvText}/${escapeHtml(String(d.annee || new Date().getFullYear()))}`
@@ -2007,9 +2049,6 @@
 
     // Cas 1 : Un plan de localisation est inséré -> Page 1 (Garde + Plan), puis 3 photos/page à partir de la page 2
     if (mapSrc) {
-      const photoPagesCount = Math.ceil(photosList.length / 3);
-      const totalSheets = 1 + photoPagesCount;
-
       const coverSheetHtml = `
         <div class="pl-sheet">
           <div>
@@ -2072,7 +2111,7 @@
     const firstPagePhotos = photosList.slice(0, 3);
     const remainingPhotos = photosList.slice(3);
     const extraPagesCount = Math.ceil(remainingPhotos.length / 3);
-    const totalSheets = 1 + extraPagesCount;
+    const finalTotalSheets = 1 + extraPagesCount;
 
     const firstPageSlotsHtml = firstPagePhotos.length
       ? `
@@ -2095,7 +2134,7 @@
         <div>
           <div class="pl-top-bar" style="margin-bottom:6px;">
             <span>PLANCHE PHOTOGRAPHIQUE</span>
-            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° 1/${totalSheets}</span>
+            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° 1/${finalTotalSheets}</span>
           </div>
           ${coverBoxHtml}
         </div>
@@ -2126,7 +2165,7 @@
         <div class="pl-sheet">
           <div class="pl-top-bar">
             <span>Planche photographique</span>
-            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° ${sheetNum}/${totalSheets}</span>
+            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° ${sheetNum}/${finalTotalSheets}</span>
           </div>
           <div class="pl-photos-three-grid">
             ${slots}
@@ -2197,6 +2236,9 @@
       heureRedac: now,
       redacteur: redacteur,
       lieuRedac: 'au bureau de notre unité à ' + s.residence,
+      typeEnquete: 'flagrance',
+      qualiteRedac: 'opj',
+      opjControle: '',
       saisineType: 'corg',
       dateFaits: today,
       heureFaits: now,
@@ -2305,6 +2347,9 @@
     document.getElementById('f-heure-redac').value = data.heureRedac;
     document.getElementById('f-redacteur').value = data.redacteur;
     document.getElementById('f-lieu-redac').value = data.lieuRedac;
+    document.getElementById('f-type-enquete').value = data.typeEnquete || 'flagrance';
+    document.getElementById('f-qualite-redac').value = data.qualiteRedac || 'opj';
+    document.getElementById('f-opj-controle').value = data.opjControle || '';
 
     document.getElementById('f-saisine-type').value = data.saisineType;
     document.getElementById('f-date-faits').value = data.dateFaits;
@@ -2379,6 +2424,7 @@
     const type = document.getElementById('pv-type').value;
     const isPlanche = type === 'planche_photo';
     const isPv1 = type === 'interpellation';
+    const isConstat = type === 'transport_constat';
 
     document.getElementById('block-planche').style.display = isPlanche ? 'block' : 'none';
     document.getElementById('block-standard-pv').style.display = isPlanche ? 'none' : 'block';
@@ -2388,6 +2434,16 @@
       document.getElementById('block-transport').style.display = isPv1 ? 'none' : 'block';
       document.getElementById('group-lieu-redac').style.display = isPv1 ? 'flex' : 'none';
       document.getElementById('group-saisine-details').style.display = isPv1 ? 'none' : 'flex';
+
+      const constatRow = document.getElementById('group-constat-enquete');
+      const typeEnqueteVal = document.getElementById('f-type-enquete').value;
+      const isPrelim = isConstat && typeEnqueteVal === 'preliminaire';
+      const qualiteVal = document.getElementById('f-qualite-redac').value;
+      const isApjPrelim = isPrelim && qualiteVal === 'apj';
+
+      if (constatRow) constatRow.style.display = isConstat ? 'grid' : 'none';
+      document.getElementById('group-qualite-redac').style.display = isPrelim ? 'flex' : 'none';
+      document.getElementById('group-opj-controle').style.display = isApjPrelim ? 'flex' : 'none';
 
       const photoCard = document.getElementById('card-check-photos');
       if (photoCard) {
@@ -2406,6 +2462,11 @@
     const type = document.getElementById('pv-type').value;
     const isPlanche = type === 'planche_photo';
     const isPv1 = type === 'interpellation';
+    const isConstat = type === 'transport_constat';
+    const typeEnqueteVal = isConstat ? document.getElementById('f-type-enquete').value : 'flagrance';
+    const qualiteRedacVal = (isConstat && typeEnqueteVal === 'preliminaire')
+      ? document.getElementById('f-qualite-redac').value
+      : 'opj';
 
     if (isPlanche) {
       const plNum = document.getElementById('pl-num-pv').value.trim();
@@ -2452,6 +2513,9 @@
       heureRedac: document.getElementById('f-heure-redac').value,
       redacteur: document.getElementById('f-redacteur').value.trim(),
       lieuRedac: document.getElementById('f-lieu-redac').value.trim(),
+      typeEnquete: typeEnqueteVal,
+      qualiteRedac: qualiteRedacVal,
+      opjControle: document.getElementById('f-opj-controle').value.trim(),
       saisineType: document.getElementById('f-saisine-type').value,
       dateFaits: document.getElementById('f-date-faits').value,
       heureFaits: document.getElementById('f-heure-faits').value,
@@ -2857,9 +2921,15 @@
     const codeUniteAff = d.codeUnite || s.codeUnite;
 
     const isPv1 = d.type === 'interpellation';
+    const isConstat = d.type === 'transport_constat';
+    const isPrelim = isConstat && d.typeEnquete === 'preliminaire';
+    const isApj = isPrelim && d.qualiteRedac === 'apj';
+
     const titreDoc = isPv1
       ? 'PROCÈS-VERBAL D\'INTERPELLATION ET DE MISE A DISPOSITION'
-      : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES';
+      : isPrelim
+        ? 'ENQUÊTE PRÉLIMINAIRE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES'
+        : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES';
 
     const headerHtml = `
       <table class="pv-header-table">
@@ -2990,6 +3060,21 @@
         </div>
       `;
     } else {
+      const residenceSansCp = escapeHtml(s.residence.replace(/\s*\d{5}$/, ''));
+      const opjControleTexte = escapeHtml(d.opjControle || '[Grade Prénom NOM]');
+
+      const visasTexte = isPrelim
+        ? 'Vu les articles 19 à 19, 20, 21-1 et 75 à 78 du Code de Procédure Pénale'
+        : 'Vu les articles 16 à 19 et 53 à 67 du Code de Procédure Pénale.';
+
+      const soussigneTexte = isApj
+        ? `Nous soussigné ${escapeHtml(d.redacteur)}, Agent de Police Judiciaire en résidence à ${residenceSansCp}, sous le contrôle de ${opjControleTexte}, Officier de Police Judiciaire en résidence à ${residenceSansCp}`
+        : `Nous soussigné ${escapeHtml(d.redacteur)}, Officier de Police Judiciaire en résidence à ${residenceSansCp}`;
+
+      const signatureRoleTexte = isApj
+        ? "L'Agent de Police Judiciaire"
+        : "L'Officier de Police Judiciaire";
+
       const saisinePhrase = d.saisineType === 'corg'
         ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${infTexte} sis ${adrTexte}.`
         : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative sur les lieux de ${infTexte} sis ${adrTexte}.`;
@@ -3002,8 +3087,8 @@
       target.innerHTML = `
         ${headerHtml}
         <div class="pv-paragraph">Le ${formatDateHeure(d.dateRedac, d.heureRedac)}.</div>
-        <div class="pv-paragraph">Nous soussigné ${escapeHtml(d.redacteur)}, Officier de Police Judiciaire en résidence à ${escapeHtml(s.residence.replace(/\s*\d{5}$/, ''))}</div>
-        <div class="pv-paragraph">Vu les articles 16 à 19 et 53 à 67 du Code de Procédure Pénale.</div>
+        <div class="pv-paragraph">${soussigneTexte}</div>
+        <div class="pv-paragraph">${visasTexte}</div>
         <div class="pv-paragraph">Nous trouvant au bureau de notre unité à ${escapeHtml(s.residence)}, rapportons les opérations suivantes :</div>
 
         ${renderSectionBlock('SAISINE', saisineComplet)}
@@ -3019,7 +3104,7 @@
 
         <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
         <div class="pv-signature">
-          <div class="pv-signature-role">L'Officier de Police Judiciaire</div>
+          <div class="pv-signature-role">${signatureRoleTexte}</div>
           ${sigBlock}
         </div>
       `;
