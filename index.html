@@ -966,8 +966,8 @@
       <div class="pv-grid">
         <div class="pv-choice">
           <div>
-            <h4>1. PV de transport, constatations et mesures prises — Constatations</h4>
-            <p>Enquête de flagrance ou préliminaire — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
+            <h4>1. PV de Constatations</h4>
+            <p>Enquête de flagrance (OPJ) ou préliminaire (OPJ / APJ sous contrôle d'un OPJ) — Rubriques Saisine et Constatations.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('transport_constat')">Rédiger ce PV</button>
         </div>
@@ -994,14 +994,6 @@
             <p>Page de garde avec unité, type d'enquête, affaire, numéro de PV, adresse et plan de localisation, suivie de feuillets à 3 photos légendées par page.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('planche_photo')">Rédiger cette planche</button>
-        </div>
-
-        <div class="pv-choice">
-          <div>
-            <h4>5. PV de constatations - Police de la route</h4>
-            <p>Code de la route — Constatations routières sur la voie publique, identification de l'usager / du véhicule, relevés, mesures prises et clôture.</p>
-          </div>
-          <button class="btn btn-primary" onclick="startNewPV('police_route')">Rédiger ce PV</button>
         </div>
       </div>
     </div>
@@ -1095,7 +1087,7 @@
         </div>
 
         <!-- =====================================================
-             FORMULAIRE STANDARD POUR PV 1, 2, 3 ET 5 (POLICE ROUTE)
+             FORMULAIRE STANDARD POUR PV 1, 2 ET 3
              ===================================================== -->
         <div id="block-standard-pv">
           <!-- Cartouche administratif -->
@@ -1150,16 +1142,16 @@
             <div class="form-row" id="group-constat-enquete" style="display:none;">
               <div class="form-group">
                 <label for="f-type-enquete">Type d'enquête</label>
-                <select id="f-type-enquete" onchange="updateFormVisibility()">
-                  <option value="flagrance">Enquête de Flagrance</option>
-                  <option value="preliminaire">Enquête Préliminaire</option>
+                <select id="f-type-enquete" onchange="onTypeEnqueteChange()">
+                  <option value="flagrance">Flagrange (OPJ seulement)</option>
+                  <option value="preliminaire">Préliminaire (OPJ ou APJ sous contrôle OPJ)</option>
                 </select>
               </div>
               <div class="form-group" id="group-qualite-redac" style="display:none;">
                 <label for="f-qualite-redac">Qualité du rédacteur</label>
                 <select id="f-qualite-redac" onchange="updateFormVisibility()">
                   <option value="opj">Officier de Police Judiciaire (OPJ)</option>
-                  <option value="apj">Agent de Police Judiciaire (APJ)</option>
+                  <option value="apj">Agent de Police Judiciaire (APJ sous contrôle OPJ)</option>
                 </select>
               </div>
               <div class="form-group" id="group-opj-controle" style="display:none;">
@@ -1171,22 +1163,23 @@
 
           <!-- Saisine et Faits -->
           <div class="form-section">
-            <div class="form-section-title">Saisine &amp; Faits</div>
+            <div class="form-section-title">Saisine</div>
             <div class="form-row">
               <div class="form-group">
-                <label for="f-saisine-type">Mode de saisine</label>
-                <select id="f-saisine-type" onchange="updateFormVisibility()">
-                  <option value="corg">Engagement CORG</option>
-                  <option value="initiative">D'initiative</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="f-date-faits">Date des faits / engagement</label>
+                <label for="f-date-faits">Date (JJ mois AAAA)</label>
                 <input type="date" id="f-date-faits">
               </div>
               <div class="form-group">
-                <label for="f-heure-faits">Heure des faits / engagement</label>
+                <label for="f-heure-faits">Heure (XXHXX)</label>
                 <input type="time" id="f-heure-faits">
+              </div>
+              <div class="form-group" id="group-saisine-mode">
+                <label for="f-saisine-type">Circonstance / Mode de saisine</label>
+                <select id="f-saisine-type" onchange="updateFormVisibility()">
+                  <option value="service">En service (police de la route / prévention de proximité)</option>
+                  <option value="corg">Engagés par le CORG</option>
+                  <option value="initiative">D'initiative</option>
+                </select>
               </div>
             </div>
 
@@ -1194,24 +1187,61 @@
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label for="f-composition">Composition</label>
                 <input type="text" id="f-composition" placeholder="Ex : Maréchal des logis-chef Dupont et Gendarme Martin">
-                <span class="helper">Intégré sous la forme : « Le [jj mois aaaa] à XXHXX, nous, [composition], sommes engagé... »</span>
+                <span class="helper">Intégré sous la forme : « Le [JJ mois AAAA] à [XXHXX], nous, [composition]... »</span>
               </div>
             </div>
 
-            <div class="form-row">
+            <!-- Options spécifiques au libellé de saisine pour PV de Constatations -->
+            <div id="group-constat-saisine-options" style="display:none;">
+              <div class="form-row" id="row-service-options">
+                <div class="form-group">
+                  <label for="f-service-type">Service</label>
+                  <select id="f-service-type">
+                    <option value="police de la route">police de la route</option>
+                    <option value="prévention de proximité">prévention de proximité</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="f-adresse-controle">Adresse du contrôle</label>
+                  <input type="text" id="f-adresse-controle" placeholder="Ex : RD 160 à LA ROCHE-SUR-YON">
+                </div>
+              </div>
+
+              <div class="form-row" id="row-corg-options" style="display:none;">
+                <div class="form-group">
+                  <label for="f-corg-motif">Intervention sur</label>
+                  <select id="f-corg-motif" onchange="updateFormVisibility()">
+                    <option value="les lieux d'un accident de la circulation routière">les lieux d'un accident de la circulation routière</option>
+                    <option value="un véhicule suspect">un véhicule suspect</option>
+                    <option value="autre">autre</option>
+                  </select>
+                </div>
+                <div class="form-group" id="group-corg-autre" style="display:none;">
+                  <label for="f-corg-autre-texte">Préciser « autre »</label>
+                  <input type="text" id="f-corg-autre-texte" placeholder="Précisez le motif d'intervention">
+                </div>
+                <div class="form-group">
+                  <label for="f-adresse-intervention">Adresse de l'intervention</label>
+                  <input type="text" id="f-adresse-intervention" placeholder="Ex : 12 rue de la Paix, LA ROCHE-SUR-YON">
+                </div>
+              </div>
+            </div>
+
+            <!-- Champs standard hors PV de Constatations -->
+            <div class="form-row" id="row-standard-infraction-adr">
               <div class="form-group">
-                <label id="lbl-f-infraction" for="f-infraction">Type d'intervention / Infraction</label>
+                <label for="f-infraction">Type d'intervention / Infraction</label>
                 <input type="text" id="f-infraction" placeholder="Ex : vol par effraction, violences volontaires...">
               </div>
               <div class="form-group">
-                <label id="lbl-f-adresse" for="f-adresse-faits">Adresse précise de l'intervention / arrestation</label>
+                <label for="f-adresse-faits">Adresse précise de l'intervention / arrestation</label>
                 <input type="text" id="f-adresse-faits" placeholder="Numéro, rue, commune">
               </div>
             </div>
 
             <div class="form-group" id="group-saisine-details">
-              <label for="f-saisine-details">Éléments importants de l'engagement (optionnel)</label>
-              <textarea id="f-saisine-details" placeholder="Préciser, le cas échéant, les éléments importants de l'engagement..."></textarea>
+              <label for="f-saisine-details">Précisions complémentaires (champ libre)</label>
+              <textarea id="f-saisine-details" placeholder="Ajouter librement des précisions sur la saisine..."></textarea>
             </div>
           </div>
 
@@ -1261,75 +1291,6 @@
                 <div class="form-group">
                   <label for="f-opj-decision">Décision / Consignes reçues (optionnel)</label>
                   <input type="text" id="f-opj-decision" placeholder="Ex : placement en GAV, transport sur les lieux...">
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- =====================================================
-               BLOC SPÉCIFIQUE 5 : PV DE CONSTATATIONS - POLICE DE LA ROUTE
-               ===================================================== -->
-          <div id="block-police-route" style="display:none;">
-            <div class="form-section">
-              <div class="form-section-title">Voie, circulation &amp; Véhicule / Usager</div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="pr-voie">Voie / Axe / PR / Sens de circulation</label>
-                  <input type="text" id="pr-voie" placeholder="Ex : RD 160 sens Les Sables -> La Roche-sur-Yon, PR 14+500">
-                </div>
-                <div class="form-group">
-                  <label for="pr-immat">Immatriculation &amp; Type de véhicule</label>
-                  <input type="text" id="pr-immat" placeholder="Ex : AB-123-CD — Renault Clio grise">
-                </div>
-              </div>
-              <div class="form-row" style="margin-bottom:0;">
-                <div class="form-group" style="grid-column: 1 / -1;">
-                  <label for="pr-usager">Conducteur / Usager concerné (identité, permis, assurances — optionnel)</label>
-                  <textarea id="pr-usager" placeholder="- Conducteur / Usager :&#10;- Permis de conduire / Carte grise / Assurance :&#10;- Dépistages / Vérifications :"></textarea>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">Constatations de police de la route</div>
-              <div class="form-group">
-                <label for="pr-constatations">Relevés matériels, traces, signalisation, état de la chaussée et infractions relevées</label>
-                <div class="textarea-with-mic">
-                  <textarea id="pr-constatations" style="min-height:110px;" placeholder="- État de la chaussée, visibilité, signalisation :&#10;- Constatations matérielles / traces / position du véhicule :&#10;- Infractions au Code de la route relevées :"></textarea>
-                  <div class="mic-toolbar">
-                    <button type="button" id="mic-btn-pr-constatations" class="mic-btn" onclick="toggleDictation('pr-constatations')">🎤 Dicter</button>
-                    <span id="mic-status-pr-constatations" class="mic-status"></span>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group" style="margin-top:0.65rem;">
-                <label for="pr-photos">Photos — Police de la route (une ou plusieurs)</label>
-                <input type="file" id="pr-photos" accept="image/*" multiple onchange="handlePhotoUpload(event, 'route')">
-                <span class="helper">Chaque cliché peut être légendé et s'intègre dans le PV.</span>
-                <div id="preview-photos-route" class="photo-thumbs-grid"></div>
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">Mesures prises &amp; Clôture</div>
-              <div class="form-group" style="margin-bottom:0.85rem;">
-                <label for="pr-mesures">Rétention / Immobilisation / Fourrière / Avis / Suites données</label>
-                <div class="textarea-with-mic">
-                  <textarea id="pr-mesures" placeholder="- Mesures administratives ou judiciaires (immobilisation, fourrière, rétention...) :&#10;- Suites données / Avis :"></textarea>
-                  <div class="mic-toolbar">
-                    <button type="button" id="mic-btn-pr-mesures" class="mic-btn" onclick="toggleDictation('pr-mesures')">🎤 Dicter</button>
-                    <span id="mic-status-pr-mesures" class="mic-status"></span>
-                  </div>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="pr-date-fin">Date fin des constatations</label>
-                  <input type="date" id="pr-date-fin">
-                </div>
-                <div class="form-group">
-                  <label for="pr-heure-fin">Heure fin des constatations</label>
-                  <input type="time" id="pr-heure-fin">
                 </div>
               </div>
             </div>
@@ -1476,7 +1437,44 @@
             </div>
           </div>
 
-          <!-- BLOC SPÉCIFIQUE PV 1 & 2 : TRANSPORT ET CONSTATATIONS -->
+          <!-- BLOC SPÉCIFIQUE PV 1 : CONSTATATIONS (CHAMP LIBRE) -->
+          <div id="block-constatations-only" style="display:none;">
+            <div class="form-section">
+              <div class="form-section-title">Constatations</div>
+              <div class="form-group">
+                <label for="cn-texte">Constatations (champ libre)</label>
+                <div class="textarea-with-mic">
+                  <textarea id="cn-texte" style="min-height:160px;" placeholder="Rédigez librement vos constatations..."></textarea>
+                  <div class="mic-toolbar">
+                    <button type="button" id="mic-btn-cn-texte" class="mic-btn" onclick="toggleDictation('cn-texte')">🎤 Dicter</button>
+                    <span id="mic-status-cn-texte" class="mic-status"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:0.65rem;">
+                <label for="cn-photos">Photos — Constatations (une ou plusieurs, optionnel)</label>
+                <input type="file" id="cn-photos" accept="image/*" multiple onchange="handlePhotoUpload(event, 'etat')">
+                <span class="helper">Chaque cliché peut recevoir une légende et s'intègre sous la rubrique Constatations.</span>
+                <div id="preview-photos-etat" class="photo-thumbs-grid"></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">Clôture</div>
+              <div class="form-row" style="margin-bottom:0;">
+                <div class="form-group">
+                  <label for="cn-date-fin">Date fin des constatations</label>
+                  <input type="date" id="cn-date-fin">
+                </div>
+                <div class="form-group">
+                  <label for="cn-heure-fin">Heure fin des constatations</label>
+                  <input type="time" id="cn-heure-fin">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOC SPÉCIFIQUE PV 2 : TRANSPORT ET CONSTATATIONS -->
           <div id="block-transport" style="display:none;">
             <div class="form-section">
               <div class="form-section-title">Situation à l'arrivée des enquêteurs</div>
@@ -1522,7 +1520,7 @@
                 <label for="tr-etat-photos">Photos — État des lieux (une ou plusieurs)</label>
                 <input type="file" id="tr-etat-photos" accept="image/*" multiple onchange="handlePhotoUpload(event, 'etat')">
                 <span class="helper">Vous pouvez sélectionner plusieurs clichés. Chaque photo s'affichera dans la rubrique État des lieux du PV.</span>
-                <div id="preview-photos-etat" class="photo-thumbs-grid"></div>
+                <div id="preview-photos-etat-tr" class="photo-thumbs-grid"></div>
               </div>
             </div>
 
@@ -1708,7 +1706,6 @@
   let currentPV = null;
   let etatPhotos = [];
   let corpsPhotos = [];
-  let routePhotos = [];
   let plancheMapDataUrl = '';
   let planchePhotos = [];
   let sigCtx = null;
@@ -1916,7 +1913,7 @@
     }
   }
 
-  /* ---------------- PHOTOS ÉTAT DES LIEUX, CORPS DU DÉLIT & POLICE ROUTE ---------------- */
+  /* ---------------- PHOTOS ÉTAT DES LIEUX & CORPS DU DÉLIT ---------------- */
   function compressImageFile(file, maxWidth = 1100, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -1939,17 +1936,11 @@
     });
   }
 
-  function getPhotoListRef(targetZone) {
-    if (targetZone === 'etat') return etatPhotos;
-    if (targetZone === 'route') return routePhotos;
-    return corpsPhotos;
-  }
-
   async function handlePhotoUpload(event, targetZone) {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
 
-    const listRef = getPhotoListRef(targetZone);
+    const listRef = targetZone === 'etat' ? etatPhotos : corpsPhotos;
     for (const file of files) {
       try {
         const dataUrl = await compressImageFile(file);
@@ -1968,7 +1959,7 @@
   }
 
   function updatePhotoCaption(targetZone, photoId, value) {
-    const listRef = getPhotoListRef(targetZone);
+    const listRef = targetZone === 'etat' ? etatPhotos : corpsPhotos;
     const item = listRef.find(p => p.id === photoId);
     if (item) item.caption = value;
   }
@@ -1976,8 +1967,6 @@
   function removePhoto(targetZone, photoId) {
     if (targetZone === 'etat') {
       etatPhotos = etatPhotos.filter(p => p.id !== photoId);
-    } else if (targetZone === 'route') {
-      routePhotos = routePhotos.filter(p => p.id !== photoId);
     } else {
       corpsPhotos = corpsPhotos.filter(p => p.id !== photoId);
     }
@@ -1985,11 +1974,13 @@
   }
 
   function renderPhotoThumbnails(targetZone) {
-    const containerId = targetZone === 'etat'
-      ? 'preview-photos-etat'
-      : (targetZone === 'route' ? 'preview-photos-route' : 'preview-photos-corps');
+    const isEtat = targetZone === 'etat';
+    const type = document.getElementById('pv-type') ? document.getElementById('pv-type').value : '';
+    const containerId = isEtat
+      ? (type === 'transport_constat' ? 'preview-photos-etat' : 'preview-photos-etat-tr')
+      : 'preview-photos-corps';
     const container = document.getElementById(containerId);
-    const listRef = getPhotoListRef(targetZone);
+    const listRef = isEtat ? etatPhotos : corpsPhotos;
     if (!container) return;
 
     if (!listRef.length) {
@@ -2304,7 +2295,6 @@
     currentSignatureDataUrl = '';
     etatPhotos = [];
     corpsPhotos = [];
-    routePhotos = [];
     plancheMapDataUrl = '';
     planchePhotos = [];
 
@@ -2326,13 +2316,21 @@
       typeEnquete: 'flagrance',
       qualiteRedac: 'opj',
       opjControle: '',
-      saisineType: type === 'police_route' ? 'initiative' : 'corg',
+      saisineType: type === 'transport_constat' ? 'service' : 'corg',
+      serviceType: 'police de la route',
+      adresseControle: '',
+      corgMotif: 'les lieux d\'un accident de la circulation routière',
+      corgAutreTexte: '',
+      adresseIntervention: '',
       dateFaits: today,
       heureFaits: now,
       composition: redacteur,
-      infraction: type === 'police_route' ? 'INFRACTION(S) AUX RÈGLES DE LA CIRCULATION ROUTIÈRE' : '',
+      infraction: '',
       adresseFaits: '',
       saisineDetails: '',
+      cnTexte: '',
+      cnDateFin: today,
+      cnHeureFin: now,
       checkPhotos: false,
       checkOpj: false,
       opjHeure: now,
@@ -2340,15 +2338,6 @@
       opjIdentite: '',
       opjUnite: '',
       opjDecision: '',
-      // Police de la route
-      prVoie: '',
-      prImmat: '',
-      prUsager: '',
-      prConstatations: '',
-      prMesures: '',
-      prDateFin: today,
-      prHeureFin: now,
-      routePhotos: [],
       // Planche photographique
       plUnite: s.unite || 'PSIG LA-ROCHE-SUR-YON',
       plEnquete: 'ENQUETE PRELIMINAIRE',
@@ -2383,7 +2372,7 @@
       pv1OpjNom: '',
       pv1OpjUnite: '',
       pv1OpjCommune: s.residence,
-      // PV transport
+      // PV transport (interpellation)
       trArrivee: '',
       trMesures: '',
       trEtatLieux: '',
@@ -2405,11 +2394,10 @@
     populateUnitesDropdown();
 
     const titles = {
-      transport_constat: '1. PV de transport, constatations et mesures prises — Constatations',
+      transport_constat: '1. PV de Constatations',
       transport_interp: '2. PV de transport, constatations et mesures prises — Interpellation',
       interpellation: '3. PV d\'interpellation et de mise à disposition',
-      planche_photo: '4. Planche photographique',
-      police_route: '5. PV de constatations - Police de la route'
+      planche_photo: '4. Planche photographique'
     };
     document.getElementById('editor-heading').textContent = titles[data.type] || 'Rédaction du PV';
     const badge = document.getElementById('editor-status-badge');
@@ -2444,17 +2432,43 @@
     document.getElementById('f-heure-redac').value = data.heureRedac;
     document.getElementById('f-redacteur').value = data.redacteur;
     document.getElementById('f-lieu-redac').value = data.lieuRedac;
-    document.getElementById('f-type-enquete').value = data.typeEnquete || 'flagrance';
-    document.getElementById('f-qualite-redac').value = data.qualiteRedac || 'opj';
+    const typeEnqInit = data.typeEnquete || 'flagrance';
+    document.getElementById('f-type-enquete').value = typeEnqInit;
+    document.getElementById('f-qualite-redac').value = typeEnqInit === 'flagrance' ? 'opj' : (data.qualiteRedac || 'opj');
     document.getElementById('f-opj-controle').value = data.opjControle || '';
 
-    document.getElementById('f-saisine-type').value = data.saisineType;
+    const saisineSelect = document.getElementById('f-saisine-type');
+    if (data.type === 'transport_constat') {
+      saisineSelect.innerHTML = `
+        <option value="service">En service (police de la route / prévention de proximité)</option>
+        <option value="corg">Engagés par le CORG</option>
+      `;
+      saisineSelect.value = data.saisineType === 'corg' ? 'corg' : 'service';
+    } else {
+      saisineSelect.innerHTML = `
+        <option value="corg">Engagement CORG</option>
+        <option value="initiative">D'initiative</option>
+      `;
+      saisineSelect.value = data.saisineType === 'initiative' ? 'initiative' : 'corg';
+    }
+
+    document.getElementById('f-service-type').value = data.serviceType || 'police de la route';
+    document.getElementById('f-adresse-controle').value = data.adresseControle || '';
+    document.getElementById('f-corg-motif').value = data.corgMotif || 'les lieux d\'un accident de la circulation routière';
+    document.getElementById('f-corg-autre-texte').value = data.corgAutreTexte || '';
+    document.getElementById('f-adresse-intervention').value = data.adresseIntervention || '';
+
     document.getElementById('f-date-faits').value = data.dateFaits;
     document.getElementById('f-heure-faits').value = data.heureFaits;
     document.getElementById('f-composition').value = data.composition || data.redacteur || '';
     document.getElementById('f-infraction').value = data.infraction;
     document.getElementById('f-adresse-faits').value = data.adresseFaits;
     document.getElementById('f-saisine-details').value = data.saisineDetails;
+
+    // Constatations (champ libre)
+    document.getElementById('cn-texte').value = data.cnTexte || '';
+    document.getElementById('cn-date-fin').value = data.cnDateFin || data.dateFaits || getTodayISO();
+    document.getElementById('cn-heure-fin').value = data.cnHeureFin || data.heureFaits || getNowTime();
 
     document.getElementById('f-check-photos').checked = data.type === 'interpellation' ? false : !!data.checkPhotos;
     document.getElementById('f-check-opj').checked = !!data.checkOpj;
@@ -2463,17 +2477,6 @@
     document.getElementById('f-opj-identite').value = data.opjIdentite || '';
     if (data.opjUnite) document.getElementById('f-opj-unite').value = data.opjUnite;
     document.getElementById('f-opj-decision').value = data.opjDecision || '';
-
-    // Police de la route
-    document.getElementById('pr-voie').value = data.prVoie || '';
-    document.getElementById('pr-immat').value = data.prImmat || '';
-    document.getElementById('pr-usager').value = data.prUsager || '';
-    document.getElementById('pr-constatations').value = data.prConstatations || '';
-    document.getElementById('pr-mesures').value = data.prMesures || '';
-    document.getElementById('pr-date-fin').value = data.prDateFin || data.dateFaits || getTodayISO();
-    document.getElementById('pr-heure-fin').value = data.prHeureFin || data.heureFaits || getNowTime();
-    routePhotos = Array.isArray(data.routePhotos) ? [...data.routePhotos] : [];
-    renderPhotoThumbnails('route');
 
     // PV interpellation
     document.getElementById('id-sexe').value = data.idSexe;
@@ -2500,18 +2503,13 @@
     document.getElementById('pv1-opj-unite').value = data.pv1OpjUnite;
     document.getElementById('pv1-opj-commune').value = data.pv1OpjCommune;
 
-    // Placeholders gris selon le type de PV transport
+    // Placeholders gris pour PV 2
     const corpsTa = document.getElementById('tr-corps');
-    corpsTa.placeholder = data.type === 'transport_interp'
-      ? '- Description de la scène :\n- Description des raisons et conditions de l\'interpellation :\n- Date, heure et adresse précise de l\'arrestation :\n- Identité complète de la personne interpellée :\n- Description de l\'état physique de la personne :'
-      : '- Description de la scène et des pièces à conviction :\n- Mention des saisies éventuellement effectuées :\n- Mention des opérations de PTS éventuellement effectuées :';
+    corpsTa.placeholder = '- Description de la scène :\n- Description des raisons et conditions de l\'interpellation :\n- Date, heure et adresse précise de l\'arrestation :\n- Identité complète de la personne interpellée :\n- Description de l\'état physique de la personne :';
 
     const diversesTa = document.getElementById('tr-diverses');
-    diversesTa.placeholder = data.type === 'transport_interp'
-      ? '- Destination donnée à la personne interpellée : transport immédiat à l\'OPJ-TC pour notification des droits\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :'
-      : '- Destination donnée à la personne interpellée :\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :';
+    diversesTa.placeholder = '- Destination donnée à la personne interpellée : transport immédiat à l\'OPJ-TC pour notification des droits\n- Convocation de la victime, des témoins pour audition :\n- Présence éventuelle du maire (ou adjoint) :';
 
-    // PV transport
     document.getElementById('tr-arrivee').value = data.trArrivee;
     document.getElementById('tr-mesures').value = data.trMesures;
     document.getElementById('tr-etat-lieux').value = data.trEtatLieux;
@@ -2528,11 +2526,19 @@
     updateFormVisibility();
   }
 
+  function onTypeEnqueteChange() {
+    const typeEnqueteVal = document.getElementById('f-type-enquete').value;
+    if (typeEnqueteVal === 'flagrance') {
+      document.getElementById('f-qualite-redac').value = 'opj';
+      document.getElementById('f-opj-controle').value = '';
+    }
+    updateFormVisibility();
+  }
+
   function updateFormVisibility() {
     const type = document.getElementById('pv-type').value;
     const isPlanche = type === 'planche_photo';
     const isPv1 = type === 'interpellation';
-    const isRoute = type === 'police_route';
     const isConstat = type === 'transport_constat';
 
     document.getElementById('block-planche').style.display = isPlanche ? 'block' : 'none';
@@ -2540,13 +2546,29 @@
 
     if (!isPlanche) {
       document.getElementById('block-pv1').style.display = isPv1 ? 'block' : 'none';
-      document.getElementById('block-police-route').style.display = isRoute ? 'block' : 'none';
-      document.getElementById('block-transport').style.display = (!isPv1 && !isRoute) ? 'block' : 'none';
+      document.getElementById('block-constatations-only').style.display = isConstat ? 'block' : 'none';
+      document.getElementById('block-transport').style.display = (!isPv1 && !isConstat) ? 'block' : 'none';
+
       document.getElementById('group-lieu-redac').style.display = isPv1 ? 'flex' : 'none';
-      document.getElementById('group-saisine-details').style.display = (!isPv1 && !isRoute) ? 'flex' : 'none';
+      document.getElementById('group-saisine-details').style.display = isPv1 ? 'none' : 'flex';
+
+      // Saisine spécifique PV Constatations vs autres PV
+      document.getElementById('group-constat-saisine-options').style.display = isConstat ? 'block' : 'none';
+      document.getElementById('row-standard-infraction-adr').style.display = isConstat ? 'none' : 'grid';
+
+      if (isConstat) {
+        const modeSaisine = document.getElementById('f-saisine-type').value;
+        document.getElementById('row-service-options').style.display = modeSaisine === 'service' ? 'grid' : 'none';
+        document.getElementById('row-corg-options').style.display = modeSaisine === 'corg' ? 'grid' : 'none';
+        const corgMotif = document.getElementById('f-corg-motif').value;
+        document.getElementById('group-corg-autre').style.display = (modeSaisine === 'corg' && corgMotif === 'autre') ? 'flex' : 'none';
+      }
 
       const constatRow = document.getElementById('group-constat-enquete');
       const typeEnqueteVal = document.getElementById('f-type-enquete').value;
+      if (typeEnqueteVal === 'flagrance') {
+        document.getElementById('f-qualite-redac').value = 'opj';
+      }
       const isPrelim = isConstat && typeEnqueteVal === 'preliminaire';
       const qualiteVal = document.getElementById('f-qualite-redac').value;
       const isApjPrelim = isPrelim && qualiteVal === 'apj';
@@ -2557,8 +2579,8 @@
 
       const photoCard = document.getElementById('card-check-photos');
       if (photoCard) {
-        photoCard.style.display = (isPv1 || isRoute) ? 'none' : 'flex';
-        if (isPv1 || isRoute) document.getElementById('f-check-photos').checked = false;
+        photoCard.style.display = isPv1 ? 'none' : 'flex';
+        if (isPv1) document.getElementById('f-check-photos').checked = false;
       }
 
       const opjChecked = document.getElementById('f-check-opj').checked;
@@ -2572,7 +2594,6 @@
     const type = document.getElementById('pv-type').value;
     const isPlanche = type === 'planche_photo';
     const isPv1 = type === 'interpellation';
-    const isRoute = type === 'police_route';
     const isConstat = type === 'transport_constat';
     const typeEnqueteVal = isConstat ? document.getElementById('f-type-enquete').value : 'flagrance';
     const qualiteRedacVal = (isConstat && typeEnqueteVal === 'preliminaire')
@@ -2608,6 +2629,23 @@
     }
 
     const codeUniteVal = document.getElementById('f-code-unite').value.trim() || s.codeUnite;
+    const saisineTypeVal = document.getElementById('f-saisine-type').value;
+    const serviceTypeVal = document.getElementById('f-service-type').value;
+    const adresseControleVal = document.getElementById('f-adresse-controle').value.trim();
+    const corgMotifVal = document.getElementById('f-corg-motif').value;
+    const corgAutreTexteVal = document.getElementById('f-corg-autre-texte').value.trim();
+    const adresseInterventionVal = document.getElementById('f-adresse-intervention').value.trim();
+
+    const resumeObjetConstat = isConstat
+      ? (saisineTypeVal === 'corg'
+          ? (corgMotifVal === 'autre' ? (corgAutreTexteVal || 'Intervention CORG') : corgMotifVal)
+          : `Service ${serviceTypeVal}`)
+      : document.getElementById('f-infraction').value.trim();
+
+    const resumeAdresseConstat = isConstat
+      ? (saisineTypeVal === 'corg' ? adresseInterventionVal : adresseControleVal)
+      : document.getElementById('f-adresse-faits').value.trim();
+
     return {
       ...(currentPV || {}),
       id: document.getElementById('pv-id').value || ('pv_' + Date.now()),
@@ -2626,30 +2664,29 @@
       lieuRedac: document.getElementById('f-lieu-redac').value.trim(),
       typeEnquete: typeEnqueteVal,
       qualiteRedac: qualiteRedacVal,
-      opjControle: document.getElementById('f-opj-controle').value.trim(),
-      saisineType: document.getElementById('f-saisine-type').value,
+      opjControle: qualiteRedacVal === 'apj' ? document.getElementById('f-opj-controle').value.trim() : '',
+      saisineType: saisineTypeVal,
+      serviceType: serviceTypeVal,
+      adresseControle: adresseControleVal,
+      corgMotif: corgMotifVal,
+      corgAutreTexte: corgAutreTexteVal,
+      adresseIntervention: adresseInterventionVal,
       dateFaits: document.getElementById('f-date-faits').value,
       heureFaits: document.getElementById('f-heure-faits').value,
       composition: document.getElementById('f-composition').value.trim(),
-      infraction: document.getElementById('f-infraction').value.trim(),
-      adresseFaits: document.getElementById('f-adresse-faits').value.trim(),
+      infraction: resumeObjetConstat,
+      adresseFaits: resumeAdresseConstat,
       saisineDetails: document.getElementById('f-saisine-details').value.trim(),
-      checkPhotos: (isPv1 || isRoute) ? false : document.getElementById('f-check-photos').checked,
+      cnTexte: document.getElementById('cn-texte').value.trim(),
+      cnDateFin: document.getElementById('cn-date-fin').value,
+      cnHeureFin: document.getElementById('cn-heure-fin').value,
+      checkPhotos: isPv1 ? false : document.getElementById('f-check-photos').checked,
       checkOpj: document.getElementById('f-check-opj').checked,
       opjHeure: document.getElementById('f-opj-heure').value,
       opjQualite: document.getElementById('f-opj-qualite').value,
       opjIdentite: document.getElementById('f-opj-identite').value.trim(),
       opjUnite: document.getElementById('f-opj-unite').value,
       opjDecision: document.getElementById('f-opj-decision').value.trim(),
-      // Police de la route
-      prVoie: document.getElementById('pr-voie').value.trim(),
-      prImmat: document.getElementById('pr-immat').value.trim(),
-      prUsager: document.getElementById('pr-usager').value.trim(),
-      prConstatations: document.getElementById('pr-constatations').value.trim(),
-      prMesures: document.getElementById('pr-mesures').value.trim(),
-      prDateFin: document.getElementById('pr-date-fin').value,
-      prHeureFin: document.getElementById('pr-heure-fin').value,
-      routePhotos: [...routePhotos],
       // PV interpellation
       idSexe: document.getElementById('id-sexe').value,
       idNom: document.getElementById('id-nom').value.trim().toUpperCase(),
@@ -2747,7 +2784,6 @@
     currentPV = rec;
     etatPhotos = Array.isArray(rec.etatPhotos) ? [...rec.etatPhotos] : [];
     corpsPhotos = Array.isArray(rec.corpsPhotos) ? [...rec.corpsPhotos] : [];
-    routePhotos = Array.isArray(rec.routePhotos) ? [...rec.routePhotos] : [];
     plancheMapDataUrl = rec.plMapSrc || '';
     planchePhotos = Array.isArray(rec.plPhotos) ? [...rec.plPhotos] : [];
     switchView('preview');
@@ -2768,11 +2804,10 @@
       return;
     }
     const labels = {
-      transport_constat: 'PV Transport (Constatations)',
+      transport_constat: 'PV de Constatations',
       transport_interp: 'PV Transport (Interpellation)',
       interpellation: 'PV Interpellation & MAD',
-      planche_photo: 'Planche photographique',
-      police_route: 'PV Constatations - Police de la route'
+      planche_photo: 'Planche photographique'
     };
 
     let html = `<table class="list-table">
@@ -2780,7 +2815,7 @@
         <tr>
           <th>N° PV / Année</th>
           <th>Type de PV</th>
-          <th>Date &amp; Infraction</th>
+          <th>Date &amp; Objet</th>
           <th>Statut</th>
           <th>Actions</th>
         </tr>
@@ -2913,7 +2948,7 @@
   }
 
   function formatDateLongFR(isoDate) {
-    if (!isoDate) return '[jj mois aaaa]';
+    if (!isoDate) return '[JJ mois AAAA]';
     const [y, m, d] = isoDate.split('-').map(Number);
     const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
     return dt.toLocaleDateString('fr-FR', {
@@ -3043,18 +3078,17 @@
     const codeUniteAff = d.codeUnite || s.codeUnite;
 
     const isPv1 = d.type === 'interpellation';
-    const isRoute = d.type === 'police_route';
     const isConstat = d.type === 'transport_constat';
     const isPrelim = isConstat && d.typeEnquete === 'preliminaire';
     const isApj = isPrelim && d.qualiteRedac === 'apj';
 
     const titreDoc = isPv1
       ? 'PROCÈS-VERBAL D\'INTERPELLATION ET DE MISE A DISPOSITION'
-      : isRoute
-        ? 'POLICE DE LA ROUTE<br><br>PROCÈS-VERBAL DE CONSTATATIONS'
-        : isPrelim
-          ? 'ENQUÊTE PRÉLIMINAIRE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES'
-          : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES';
+      : isConstat
+        ? (isPrelim
+            ? 'ENQUÊTE PRÉLIMINAIRE<br><br>PROCÈS-VERBAL DE CONSTATATIONS'
+            : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE CONSTATATIONS')
+        : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES';
 
     const headerHtml = `
       <table class="pv-header-table">
@@ -3084,7 +3118,7 @@
     `;
 
     let diligencesAuto = [];
-    if (!isPv1 && !isRoute && d.checkPhotos) {
+    if (!isPv1 && d.checkPhotos) {
       diligencesAuto.push('- Des prises de vues photographiques des lieux et constatations sont effectuées.');
     }
     if (d.checkOpj) {
@@ -3185,44 +3219,8 @@
           ${sigBlock}
         </div>
       `;
-    } else if (isRoute) {
-      const saisineRoute = d.saisineType === 'corg'
-        ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG pour intervenir sur les lieux de ${infTexte} sis ${adrTexte}.`
-        : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative sur les lieux de ${infTexte} sis ${adrTexte}.`;
-
-      const detailsRoute = [
-        d.prVoie ? `Voie / Axe : ${d.prVoie}` : '',
-        d.prImmat ? `Véhicule : ${d.prImmat}` : '',
-        d.prUsager
-      ].filter(Boolean).join('\n');
-
-      const mesuresRoute = [d.prMesures, ...diligencesAuto].filter(Boolean).join('\n');
-      const routePhotosHtml = buildPhotosHtml(d.routePhotos || routePhotos, 'Police de la route');
-
-      target.innerHTML = `
-        ${headerHtml}
-        <div class="pv-paragraph">Le ${formatDateHeure(d.dateRedac, d.heureRedac)}.</div>
-        <div class="pv-paragraph">Nous soussigné ${escapeHtml(d.redacteur)}, Agent de Police Judiciaire en résidence à ${residenceSansCp}</div>
-        <div class="pv-paragraph">Vu le Code de la route et les articles 20, 21-1 du Code de Procédure Pénale.</div>
-        <div class="pv-paragraph">Nous trouvant au bureau de notre unité à ${escapeHtml(s.residence)}, rapportons les opérations suivantes :</div>
-
-        ${renderSectionBlock('SAISINE', saisineRoute)}
-        ${renderSectionBlock('USAGER & VÉHICULE', detailsRoute)}
-        ${renderSectionBlock('CONSTATATIONS', d.prConstatations)}
-        ${routePhotosHtml}
-        ${renderSectionBlock('MESURES PRISES', mesuresRoute)}
-
-        <div class="pv-paragraph pv-indent" style="margin-top:8px;">Nos constatations prennent fin le ${formatDateHeure(d.prDateFin, d.prHeureFin)}.</div>
-
-        <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.prDateFin, d.prHeureFin)}.</div>
-        <div class="pv-signature">
-          <div class="pv-signature-role">L'Agent de Police Judiciaire</div>
-          ${sigBlock}
-        </div>
-      `;
-    } else {
+    } else if (isConstat) {
       const opjControleTexte = escapeHtml(d.opjControle || '[Grade Prénom NOM]');
-
       const visasTexte = isPrelim
         ? 'Vu les articles 19 à 19, 20, 21-1 et 75 à 78 du Code de Procédure Pénale'
         : 'Vu les articles 16 à 19 et 53 à 67 du Code de Procédure Pénale.';
@@ -3235,6 +3233,43 @@
         ? "L'Agent de Police Judiciaire"
         : "L'Officier de Police Judiciaire";
 
+      let libelleSaisine = '';
+      if (d.saisineType === 'corg') {
+        const motif = d.corgMotif === 'autre'
+          ? escapeHtml(d.corgAutreTexte || '[autre]')
+          : escapeHtml(d.corgMotif || "les lieux d'un accident de la circulation routière");
+        const adrInt = escapeHtml(d.adresseIntervention || '[adresse de l\'intervention]');
+        libelleSaisine = `sommes engagés par le CORG pour intervenir sur ${motif}, sis ${adrInt}`;
+      } else {
+        const srv = escapeHtml(d.serviceType || 'police de la route');
+        const adrCtrl = escapeHtml(d.adresseControle || '[adresse du contrôle]');
+        libelleSaisine = `nous trouvant ${adrCtrl} en service de ${srv}`;
+      }
+
+      const saisinePrincipale = `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, ${libelleSaisine}.`;
+      const saisineComplete = [saisinePrincipale, d.saisineDetails, ...diligencesAuto].filter(Boolean).join('\n');
+      const constatPhotosHtml = buildPhotosHtml(d.etatPhotos || etatPhotos, 'Constatations');
+
+      target.innerHTML = `
+        ${headerHtml}
+        <div class="pv-paragraph">Le ${formatDateHeure(d.dateRedac, d.heureRedac)}.</div>
+        <div class="pv-paragraph">${soussigneTexte}</div>
+        <div class="pv-paragraph">${visasTexte}</div>
+        <div class="pv-paragraph">Nous trouvant au bureau de notre unité à ${escapeHtml(s.residence)}, rapportons les opérations suivantes :</div>
+
+        ${renderSectionBlock('SAISINE', saisineComplete)}
+        ${renderSectionBlock('CONSTATATIONS', d.cnTexte)}
+        ${constatPhotosHtml}
+
+        <div class="pv-paragraph pv-indent" style="margin-top:8px;">Nos constatations prennent fin le ${formatDateHeure(d.cnDateFin, d.cnHeureFin)}.</div>
+
+        <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.cnDateFin, d.cnHeureFin)}.</div>
+        <div class="pv-signature">
+          <div class="pv-signature-role">${signatureRoleTexte}</div>
+          ${sigBlock}
+        </div>
+      `;
+    } else {
       const saisinePhrase = d.saisineType === 'corg'
         ? `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, sommes engagé par le CORG de LA ROCHE SUR YON pour intervenir sur les lieux de ${infTexte} sis ${adrTexte}.`
         : `Le ${dateLongue} à ${heureCompacte}, nous, ${compoTexte}, intervenons d'initiative sur les lieux de ${infTexte} sis ${adrTexte}.`;
@@ -3247,8 +3282,8 @@
       target.innerHTML = `
         ${headerHtml}
         <div class="pv-paragraph">Le ${formatDateHeure(d.dateRedac, d.heureRedac)}.</div>
-        <div class="pv-paragraph">${soussigneTexte}</div>
-        <div class="pv-paragraph">${visasTexte}</div>
+        <div class="pv-paragraph">Nous soussigné ${escapeHtml(d.redacteur)}, Officier de Police Judiciaire en résidence à ${residenceSansCp}</div>
+        <div class="pv-paragraph">Vu les articles 16 à 19 et 53 à 67 du Code de Procédure Pénale.</div>
         <div class="pv-paragraph">Nous trouvant au bureau de notre unité à ${escapeHtml(s.residence)}, rapportons les opérations suivantes :</div>
 
         ${renderSectionBlock('SAISINE', saisineComplet)}
@@ -3264,7 +3299,7 @@
 
         <div class="pv-cloture-line">Dont procès verbal fait et clos à ${escapeHtml(s.residence)}, le ${formatDateHeure(d.trDateFin, d.trHeureFin)}.</div>
         <div class="pv-signature">
-          <div class="pv-signature-role">${signatureRoleTexte}</div>
+          <div class="pv-signature-role">L'Officier de Police Judiciaire</div>
           ${sigBlock}
         </div>
       `;
