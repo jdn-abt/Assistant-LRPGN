@@ -239,6 +239,51 @@
     font-size: 0.78rem;
     color: var(--muted);
   }
+
+  /* Dictée vocale */
+  .textarea-with-mic {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .mic-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .mic-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #f6f8fa;
+    color: var(--primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mic-btn:hover {
+    background: #e9eef5;
+  }
+  .mic-btn.recording {
+    background: #ffebe9;
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: micPulse 1.2s infinite;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(207, 34, 46, 0.25); }
+    50% { box-shadow: 0 0 0 5px rgba(207, 34, 46, 0); }
+  }
+  .mic-status {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
   .checkbox-card {
     display: flex;
     align-items: flex-start;
@@ -1339,7 +1384,13 @@
               <div class="form-section-title">Situation à l'arrivée des enquêteurs</div>
               <div class="form-group">
                 <label for="tr-arrivee">Heure d'arrivée, personnes présentes, dispositions prises avant l'arrivée, premiers renseignements</label>
-                <textarea id="tr-arrivee" placeholder="- Date et heure d'arrivée sur les lieux :&#10;- Personnes présentes (témoin, victime, suspect...) :&#10;- Dispositions prises avant l'arrivée (secours, préservation des indices, interpellation...) :&#10;- Premiers renseignements recueillis :"></textarea>
+                <div class="textarea-with-mic">
+                  <textarea id="tr-arrivee" placeholder="- Date et heure d'arrivée sur les lieux :&#10;- Personnes présentes (témoin, victime, suspect...) :&#10;- Dispositions prises avant l'arrivée (secours, préservation des indices, interpellation...) :&#10;- Premiers renseignements recueillis :"></textarea>
+                  <div class="mic-toolbar">
+                    <button type="button" id="mic-btn-tr-arrivee" class="mic-btn" onclick="toggleDictation('tr-arrivee')">🎤 Dicter</button>
+                    <span id="mic-status-tr-arrivee" class="mic-status"></span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1347,7 +1398,13 @@
               <div class="form-section-title">Mesures prises</div>
               <div class="form-group">
                 <label id="lbl-tr-mesures" for="tr-mesures">Bouclage / Gel des lieux, autorités informées, contrôles d'identité, art. 61 al.1 CPP, enquête de voisinage</label>
-                <textarea id="tr-mesures" placeholder="- Mise en place d'un bouclage / Gel des lieux :&#10;- Information des autorités concernées et demandes de renfort éventuels :&#10;- Contrôles ou vérifications d'identité :&#10;- Défense expresse de s'éloigner (art. 61 al.1 CPP) :&#10;- Enquête de voisinage :"></textarea>
+                <div class="textarea-with-mic">
+                  <textarea id="tr-mesures" placeholder="- Mise en place d'un bouclage / Gel des lieux :&#10;- Information des autorités concernées et demandes de renfort éventuels :&#10;- Contrôles ou vérifications d'identité :&#10;- Défense expresse de s'éloigner (art. 61 al.1 CPP) :&#10;- Enquête de voisinage :"></textarea>
+                  <div class="mic-toolbar">
+                    <button type="button" id="mic-btn-tr-mesures" class="mic-btn" onclick="toggleDictation('tr-mesures')">🎤 Dicter</button>
+                    <span id="mic-status-tr-mesures" class="mic-status"></span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1355,7 +1412,13 @@
               <div class="form-section-title">État des lieux</div>
               <div class="form-group">
                 <label for="tr-etat-lieux">Situation générale et description des lieux de l'infraction</label>
-                <textarea id="tr-etat-lieux" placeholder="- Situation générale des lieux (emplacement, zone résidentielle, commerciale, industrielle...) :&#10;- Description détaillée des lieux de l'infraction :"></textarea>
+                <div class="textarea-with-mic">
+                  <textarea id="tr-etat-lieux" placeholder="- Situation générale des lieux (emplacement, zone résidentielle, commerciale, industrielle...) :&#10;- Description détaillée des lieux de l'infraction :"></textarea>
+                  <div class="mic-toolbar">
+                    <button type="button" id="mic-btn-tr-etat-lieux" class="mic-btn" onclick="toggleDictation('tr-etat-lieux')">🎤 Dicter</button>
+                    <span id="mic-status-tr-etat-lieux" class="mic-status"></span>
+                  </div>
+                </div>
               </div>
               <div class="form-group" style="margin-top:0.65rem;">
                 <label for="tr-etat-photos">Photos — État des lieux (une ou plusieurs)</label>
@@ -1369,7 +1432,13 @@
               <div class="form-section-title">Corps du délit</div>
               <div class="form-group">
                 <label id="lbl-tr-corps" for="tr-corps">Description de la scène, interpellation ou pièces à conviction / saisies / PTS</label>
-                <textarea id="tr-corps" style="min-height:110px;"></textarea>
+                <div class="textarea-with-mic">
+                  <textarea id="tr-corps" style="min-height:110px;"></textarea>
+                  <div class="mic-toolbar">
+                    <button type="button" id="mic-btn-tr-corps" class="mic-btn" onclick="toggleDictation('tr-corps')">🎤 Dicter</button>
+                    <span id="mic-status-tr-corps" class="mic-status"></span>
+                  </div>
+                </div>
               </div>
               <div class="form-group" style="margin-top:0.65rem;">
                 <label for="tr-corps-photos">Photos — Corps du délit (une ou plusieurs)</label>
@@ -1383,7 +1452,13 @@
               <div class="form-section-title">Mesures diverses &amp; Clôture</div>
               <div class="form-group" style="margin-bottom:0.85rem;">
                 <label for="tr-diverses">Destination de la personne interpellée, convocations victime/témoins, présence maire/adjoint</label>
-                <textarea id="tr-diverses"></textarea>
+                <div class="textarea-with-mic">
+                  <textarea id="tr-diverses"></textarea>
+                  <div class="mic-toolbar">
+                    <button type="button" id="mic-btn-tr-diverses" class="mic-btn" onclick="toggleDictation('tr-diverses')">🎤 Dicter</button>
+                    <span id="mic-status-tr-diverses" class="mic-status"></span>
+                  </div>
+                </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
@@ -1540,6 +1615,9 @@
   let sigCtx = null;
   let isDrawing = false;
   let currentSignatureDataUrl = '';
+  let activeRecognition = null;
+  let activeMicTargetId = null;
+  let micBaseText = '';
 
   /* ---------------- INITIALISATION ---------------- */
   window.addEventListener('DOMContentLoaded', () => {
@@ -1611,6 +1689,113 @@
     if (currentlyLocked) {
       input.focus();
       input.select();
+    }
+  }
+
+  /* ---------------- DICTÉE VOCALE (MICRO) ---------------- */
+  function getSpeechRecognitionConstructor() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+
+  function stopDictation() {
+    if (activeRecognition) {
+      try {
+        activeRecognition.stop();
+      } catch (e) {}
+    }
+    if (activeMicTargetId) {
+      const prevBtn = document.getElementById('mic-btn-' + activeMicTargetId);
+      const prevStatus = document.getElementById('mic-status-' + activeMicTargetId);
+      if (prevBtn) {
+        prevBtn.classList.remove('recording');
+        prevBtn.textContent = '🎤 Dicter';
+      }
+      if (prevStatus) {
+        prevStatus.textContent = '';
+      }
+    }
+    activeRecognition = null;
+    activeMicTargetId = null;
+    micBaseText = '';
+  }
+
+  function toggleDictation(textareaId) {
+    const textarea = document.getElementById(textareaId);
+    const btn = document.getElementById('mic-btn-' + textareaId);
+    const statusEl = document.getElementById('mic-status-' + textareaId);
+    if (!textarea || !btn) return;
+
+    if (activeMicTargetId === textareaId) {
+      stopDictation();
+      return;
+    }
+
+    stopDictation();
+
+    const SpeechRec = getSpeechRecognitionConstructor();
+    if (!SpeechRec) {
+      if (statusEl) {
+        statusEl.textContent = 'Dictée vocale non prise en charge sur ce navigateur.';
+      } else {
+        alert('La dictée vocale n\'est pas prise en charge sur ce navigateur.');
+      }
+      return;
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'fr-FR';
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    activeRecognition = recognition;
+    activeMicTargetId = textareaId;
+    micBaseText = textarea.value;
+
+    btn.classList.add('recording');
+    btn.textContent = '⏹ Arrêter';
+    if (statusEl) statusEl.textContent = 'Écoute en cours... parlez clairement.';
+
+    recognition.onresult = (event) => {
+      let finalTranscript = '';
+      let interimTranscript = '';
+
+      for (let i = 0; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript;
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+
+      const spoken = (finalTranscript + ' ' + interimTranscript).trim();
+      const separator = micBaseText && !/\s$/.test(micBaseText) ? ' ' : '';
+      textarea.value = micBaseText + (spoken ? separator + spoken : '');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    recognition.onerror = (event) => {
+      if (statusEl) {
+        if (event.error === 'not-allowed') {
+          statusEl.textContent = 'Accès au microphone refusé.';
+        } else if (event.error !== 'aborted') {
+          statusEl.textContent = 'Erreur micro : ' + event.error;
+        }
+      }
+      stopDictation();
+    };
+
+    recognition.onend = () => {
+      if (activeMicTargetId === textareaId) {
+        stopDictation();
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      if (statusEl) statusEl.textContent = 'Impossible de démarrer le microphone.';
+      stopDictation();
     }
   }
 
@@ -1955,6 +2140,7 @@
 
   /* ---------------- NAVIGATION ---------------- */
   function switchView(viewName) {
+    stopDictation();
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
 
@@ -2327,6 +2513,7 @@
   }
 
   function savePV(status) {
+    stopDictation();
     const data = collectFormData(status);
     currentPV = data;
     const records = getAllRecords();
@@ -2348,6 +2535,7 @@
   }
 
   function saveAndPreview() {
+    stopDictation();
     const data = collectFormData();
     currentPV = data;
     const records = getAllRecords();
