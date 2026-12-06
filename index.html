@@ -441,7 +441,6 @@
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 6px;
-    border: 1px solid #000;
   }
 
   .pv-header-table td {
@@ -449,34 +448,29 @@
   }
 
   .pv-unit-box {
-    width: 46%;
-    border-right: 1px solid #000;
-    padding: 0;
+    width: 44%;
+    border: 1px solid #000;
+    padding: 3px 5px;
     font-size: 8.8pt;
   }
 
   .pv-unit-title {
     font-weight: bold;
     text-align: center;
-    background: #d9d9d9;
     border-bottom: 1px solid #000;
-    padding: 3px 4px;
-    font-size: 9.2pt;
+    margin: -3px -5px 4px -5px;
+    padding: 2px 4px;
+    font-size: 9pt;
     letter-spacing: 0.2px;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 
   .pv-unit-sub {
-    padding: 3px 5px;
-    min-height: 28px;
+    min-height: 26px;
     line-height: 1.22;
-    font-weight: bold;
-    border-bottom: 1px solid #000;
   }
 
   .pv-unit-name {
-    padding: 3px 5px;
+    margin-top: 6px;
     font-weight: bold;
     font-size: 9pt;
     text-transform: uppercase;
@@ -485,19 +479,15 @@
   .pv-meta-grid {
     width: 100%;
     border-collapse: collapse;
+    margin-top: 3px;
     font-size: 8.2pt;
   }
 
   .pv-meta-grid td {
-    border-top: 1px solid #000;
-    border-right: 1px solid #000;
+    border: 1px solid #000;
     padding: 2px 3px;
     text-align: center;
     vertical-align: middle;
-  }
-
-  .pv-meta-grid td:last-child {
-    border-right: none;
   }
 
   .pv-meta-label {
@@ -516,51 +506,27 @@
   }
 
   .pv-title-box {
-    width: 54%;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .pv-enquete-banner {
-    background: #d9d9d9;
-    border-bottom: 1px solid #000;
-    font-weight: bold;
-    font-size: 9.2pt;
-    padding: 3px 7px;
-    text-transform: uppercase;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    width: 56%;
+    padding-left: 10px;
   }
 
   .pv-doc-type {
     font-weight: bold;
-    font-size: 9.4pt;
-    line-height: 1.22;
-    padding: 6px 7px;
+    font-size: 10.2pt;
+    line-height: 1.25;
+    margin-bottom: 4px;
     text-transform: uppercase;
   }
 
   .pv-pieces-row {
     display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    border-top: 1px solid #000;
-  }
-
-  .pv-doc-subtitle {
-    flex: 1;
-    font-weight: bold;
-    font-size: 9pt;
-    padding: 3px 6px;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-top: 8px;
   }
 
   .pv-small-box {
-    border-left: 1px solid #000;
+    border: 1px solid #000;
     padding: 2px 7px;
     text-align: center;
     font-size: 8.2pt;
@@ -1001,7 +967,7 @@
         <div class="pv-choice">
           <div>
             <h4>1. PV de transport, constatations et mesures prises — Constatations</h4>
-            <p>Enquête de flagrance (OPJ) ou préliminaire (OPJ / APJ sous contrôle OPJ) — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
+            <p>Enquête de flagrance ou préliminaire — Gel des lieux, état des lieux, description de la scène, pièces à conviction, saisies et opérations de PTS.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('transport_constat')">Rédiger ce PV</button>
         </div>
@@ -1176,7 +1142,7 @@
             <div class="form-row" id="group-constat-enquete" style="display:none;">
               <div class="form-group">
                 <label for="f-type-enquete">Type d'enquête</label>
-                <select id="f-type-enquete" onchange="onTypeEnqueteChange()">
+                <select id="f-type-enquete" onchange="updateFormVisibility()">
                   <option value="flagrance">Enquête de Flagrance</option>
                   <option value="preliminaire">Enquête Préliminaire</option>
                 </select>
@@ -1185,7 +1151,7 @@
                 <label for="f-qualite-redac">Qualité du rédacteur</label>
                 <select id="f-qualite-redac" onchange="updateFormVisibility()">
                   <option value="opj">Officier de Police Judiciaire (OPJ)</option>
-                  <option value="apj">Agent de Police Judiciaire (APJ sous contrôle OPJ)</option>
+                  <option value="apj">Agent de Police Judiciaire (APJ)</option>
                 </select>
               </div>
               <div class="form-group" id="group-opj-controle" style="display:none;">
@@ -1226,8 +1192,8 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="f-infraction">Nature / Type d'intervention / Infraction</label>
-                <input type="text" id="f-infraction" placeholder="Ex : INFRACTION(S) AUX RÈGLES DE LA CIRCULATION ROUTIÈRE">
+                <label for="f-infraction">Type d'intervention / Infraction</label>
+                <input type="text" id="f-infraction" placeholder="Ex : vol par effraction, violences volontaires...">
               </div>
               <div class="form-group">
                 <label for="f-adresse-faits">Adresse précise de l'intervention / arrestation</label>
@@ -2379,9 +2345,8 @@
     document.getElementById('f-heure-redac').value = data.heureRedac;
     document.getElementById('f-redacteur').value = data.redacteur;
     document.getElementById('f-lieu-redac').value = data.lieuRedac;
-    const typeEnqInit = data.typeEnquete || 'flagrance';
-    document.getElementById('f-type-enquete').value = typeEnqInit;
-    document.getElementById('f-qualite-redac').value = typeEnqInit === 'flagrance' ? 'opj' : (data.qualiteRedac || 'opj');
+    document.getElementById('f-type-enquete').value = data.typeEnquete || 'flagrance';
+    document.getElementById('f-qualite-redac').value = data.qualiteRedac || 'opj';
     document.getElementById('f-opj-controle').value = data.opjControle || '';
 
     document.getElementById('f-saisine-type').value = data.saisineType;
@@ -2453,15 +2418,6 @@
     updateFormVisibility();
   }
 
-  function onTypeEnqueteChange() {
-    const typeEnqueteVal = document.getElementById('f-type-enquete').value;
-    if (typeEnqueteVal === 'flagrance') {
-      document.getElementById('f-qualite-redac').value = 'opj';
-      document.getElementById('f-opj-controle').value = '';
-    }
-    updateFormVisibility();
-  }
-
   function updateFormVisibility() {
     const type = document.getElementById('pv-type').value;
     const isPlanche = type === 'planche_photo';
@@ -2479,9 +2435,6 @@
 
       const constatRow = document.getElementById('group-constat-enquete');
       const typeEnqueteVal = document.getElementById('f-type-enquete').value;
-      if (typeEnqueteVal === 'flagrance') {
-        document.getElementById('f-qualite-redac').value = 'opj';
-      }
       const isPrelim = isConstat && typeEnqueteVal === 'preliminaire';
       const qualiteVal = document.getElementById('f-qualite-redac').value;
       const isApjPrelim = isPrelim && qualiteVal === 'apj';
@@ -2560,7 +2513,7 @@
       lieuRedac: document.getElementById('f-lieu-redac').value.trim(),
       typeEnquete: typeEnqueteVal,
       qualiteRedac: qualiteRedacVal,
-      opjControle: qualiteRedacVal === 'apj' ? document.getElementById('f-opj-controle').value.trim() : '',
+      opjControle: document.getElementById('f-opj-controle').value.trim(),
       saisineType: document.getElementById('f-saisine-type').value,
       dateFaits: document.getElementById('f-date-faits').value,
       heureFaits: document.getElementById('f-heure-faits').value,
@@ -2970,21 +2923,11 @@
     const isPrelim = isConstat && d.typeEnquete === 'preliminaire';
     const isApj = isPrelim && d.qualiteRedac === 'apj';
 
-    const enqueteBandeau = isPv1
-      ? 'ENQUÊTE DE FLAGRANCE'
+    const titreDoc = isPv1
+      ? 'PROCÈS-VERBAL D\'INTERPELLATION ET DE MISE A DISPOSITION'
       : isPrelim
-        ? 'ENQUÊTE PRÉLIMINAIRE'
-        : 'ENQUÊTE DE FLAGRANCE';
-
-    const natureLigne = d.infraction
-      ? escapeHtml(d.infraction)
-      : (isPv1 ? 'INTERPELLATION ET MISE À DISPOSITION' : 'CONSTATATIONS ET MESURES PRISES');
-
-    const subtitleLeft = isPv1
-      ? 'PV D\'INTERPELLATION'
-      : isConstat
-        ? 'PROCÈS-VERBAL DE CONSTATATIONS'
-        : 'PV DE TRANSPORT ET CONSTATATIONS';
+        ? 'ENQUÊTE PRÉLIMINAIRE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES'
+        : 'ENQUÊTE DE FLAGRANCE<br><br>PROCÈS-VERBAL DE TRANSPORT CONSTATATIONS ET MESURES PRISES';
 
     const headerHtml = `
       <table class="pv-header-table">
@@ -3003,12 +2946,8 @@
             </table>
           </td>
           <td class="pv-title-box">
-            <div>
-              <div class="pv-enquete-banner">${enqueteBandeau}</div>
-              <div class="pv-doc-type">${natureLigne}</div>
-            </div>
+            <div class="pv-doc-type">${titreDoc}</div>
             <div class="pv-pieces-row">
-              <div class="pv-doc-subtitle">${subtitleLeft}</div>
               <div class="pv-small-box"><span class="pv-meta-label">Nmr pièce</span><span class="pv-meta-val">${escapeHtml(d.numPiece || '')}</span></div>
               <div class="pv-small-box"><span class="pv-meta-label">N° feuillet</span><span id="pv-feuillet-principal" class="pv-meta-val">1 / 1</span></div>
             </div>
