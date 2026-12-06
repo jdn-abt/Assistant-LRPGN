@@ -12,7 +12,7 @@
     {
       "src": "./logo-lrpgn-mobilite.png",
       "sizes": "512x512",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any"
     },
   ]
