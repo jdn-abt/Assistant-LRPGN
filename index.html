@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rédaction de Procès-Verbaux</title>
 <!-- Identité LRPGN Mobilité -->
-<link rel="icon" type="image/png" href="1000066325.png">
-<link rel="apple-touch-icon" href="1000066325.png">
+<link rel="icon" type="image/webp" href="logo-lrpgn-mobilite.webp">
+<link rel="apple-touch-icon" href="logo-lrpgn-mobilite.webp">
 
 <meta name="application-name" content="LRPGN Mobilité">
 <meta name="theme-color" content="#062653">
@@ -38,30 +38,26 @@
   header.topbar {
     background: var(--primary);
     color: #fff;
-    padding: 0.6rem 1.25rem;
+    padding: 0.65rem 1rem;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+    flex-direction: column;
+    gap: 0.6rem;
     position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
   }
-  .topbar-right {
+  .topbar-top {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
-    flex-wrap: wrap;
+    width: 100%;
   }
   .brand {
     font-weight: 700;
     font-size: 1.05rem;
     letter-spacing: 0.3px;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
   }
   .nav-tabs {
     display: flex;
@@ -87,9 +83,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 160px;
-    height: 160px;
-    margin: 20px auto;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
   }
 
   .app-logo img {
@@ -97,12 +93,7 @@
     height: 100%;
     object-fit: contain;
     border-radius: 50%;
-  }
-
-  header.topbar .app-logo {
-    width: 44px;
-    height: 44px;
-    margin: 0;
+    background: #fff;
   }
 
   main.container {
@@ -981,19 +972,20 @@
 <body>
 
 <header class="topbar no-print">
-  <div class="brand">Rédaction de Procès-Verbaux</div>
-  <div class="topbar-right">
-    <nav class="nav-tabs">
-      <button id="tab-home" class="active" onclick="switchView('home')">Accueil &amp; Archives</button>
-      <button id="tab-settings" onclick="switchView('settings')">Paramétrage</button>
-    </nav>
+  <div class="topbar-top">
+    <div class="brand">Rédaction de Procès-Verbaux</div>
     <div class="app-logo">
       <img
-          src="1000066325.png"
-          alt="LRPGN Mobilité"
+        src="logo-lrpgn-mobilite.webp"
+        alt="LRPGN Mobilité"
+        onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='logo-lrpgn-mobilite.png';}else if(!this.dataset.triedNum){this.dataset.triedNum='1';this.src='1000066325.png';}"
       >
     </div>
   </div>
+  <nav class="nav-tabs">
+    <button id="tab-home" class="active" onclick="switchView('home')">Accueil &amp; Archives</button>
+    <button id="tab-settings" onclick="switchView('settings')">Paramétrage</button>
+  </nav>
 </header>
 
 <main class="container">
