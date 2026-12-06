@@ -1024,7 +1024,7 @@
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label for="pl-map-file">Plan de localisation (optionnel)</label>
                 <input type="file" id="pl-map-file" accept="image/*" onchange="handlePlancheMapUpload(event)">
-                <span class="helper">Si aucun plan n'est inséré, aucune zone de localisation n'est affichée sur la page de garde.</span>
+                <span class="helper">Si aucun plan n'est inséré, aucune zone de localisation n'est affichée et les clichés démarrent dès la première page.</span>
                 <div id="pl-map-preview" class="photo-thumbs-grid"></div>
               </div>
             </div>
@@ -1035,7 +1035,7 @@
             <div class="form-group">
               <label for="pl-photos-input">Ajouter une ou plusieurs photos</label>
               <input type="file" id="pl-photos-input" accept="image/*" multiple onchange="handlePlanchePhotosUpload(event)">
-              <span class="helper">Les photos sont réparties automatiquement à raison de 3 photos par feuillet.</span>
+              <span class="helper">Les photos sont réparties à raison de 3 photos par feuillet.</span>
               <div id="pl-photos-thumbs" class="photo-thumbs-grid"></div>
             </div>
           </div>
@@ -1798,65 +1798,136 @@
     const photosList = Array.isArray(d.plPhotos) ? d.plPhotos : planchePhotos;
     const mapSrc = d.plMapSrc || plancheMapDataUrl;
 
-    const photoPagesCount = Math.ceil(photosList.length / 3);
-    const totalSheets = 1 + photoPagesCount;
-
     const pieceHeaderPart = pieceText ? ` - Pièce n° ${pieceText}` : '';
     const pvHeaderPart = numPvText
       ? `PV n° ${numPvText}/${escapeHtml(String(d.annee || new Date().getFullYear()))}`
       : `PV n° .../${escapeHtml(String(d.annee || new Date().getFullYear()))}`;
 
-    const mapZoneHtml = mapSrc
-      ? `
-        <div class="pl-map-zone">
-          <span class="pl-crop-mark pl-crop-tl"></span>
-          <span class="pl-crop-mark pl-crop-tr"></span>
-          <span class="pl-crop-mark pl-crop-bl"></span>
-          <span class="pl-crop-mark pl-crop-br"></span>
-          <img src="${mapSrc}" alt="Plan de localisation" class="pl-map-img">
+    const coverBoxHtml = `
+      <div class="pl-cover-box" style="margin-bottom:6px;">
+        <div class="pl-cover-unit-banner" style="padding:4px 6px;">
+          <div class="gnd-title" style="font-size:10pt;">GENDARMERIE NATIONALE</div>
+          <div class="unit-name" style="font-size:9.2pt; margin-top:1px;">${uniteText}</div>
         </div>
-        <div class="pl-cover-footer-label">Plan de localisation — ${uniteText}</div>
-      `
-      : '';
-
-    const coverSheetHtml = `
-      <div class="pl-sheet">
-        <div>
-          <div class="pl-top-bar">
-            <span>PLANCHE PHOTOGRAPHIQUE</span>
-            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° 1/${totalSheets}</span>
-          </div>
-
-          <div class="pl-cover-box">
-            <div class="pl-cover-unit-banner">
-              <div class="gnd-title">GENDARMERIE NATIONALE</div>
-              <div class="unit-name">${uniteText}</div>
-            </div>
-            <div class="pl-cover-body">
-              <div class="pl-cover-info">
-                <div>${enqueteText}</div>
-                ${affaireText ? `<div>${affaireText}</div>` : ''}
-                <div>PV n° ${numPvText || '...'} du ${datePvText}</div>
-                ${adresseText ? `<div>AFFAIRE : ${adresseText}</div>` : ''}
-              </div>
-            </div>
+        <div class="pl-cover-body">
+          <div class="pl-cover-info" style="padding:7px 10px; gap:4px; font-size:9pt;">
+            <div>${enqueteText}</div>
+            ${affaireText ? `<div>${affaireText}</div>` : ''}
+            <div>PV n° ${numPvText || '...'} du ${datePvText}</div>
+            ${adresseText ? `<div>AFFAIRE : ${adresseText}</div>` : ''}
           </div>
         </div>
-
-        ${mapZoneHtml}
       </div>
     `;
 
-    let subSheetsHtml = '';
-    for (let p = 0; p < photoPagesCount; p++) {
+    // Cas 1 : Un plan de localisation est inséré -> Page 1 (Garde + Plan), puis 3 photos/page à partir de la page 2
+    if (mapSrc) {
+      const photoPagesCount = Math.ceil(photosList.length / 3);
+      const totalSheets = 1 + photoPagesCount;
+
+      const coverSheetHtml = `
+        <div class="pl-sheet">
+          <div>
+            <div class="pl-top-bar">
+              <span>PLANCHE PHOTOGRAPHIQUE</span>
+              <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° 1/${totalSheets}</span>
+            </div>
+            ${coverBoxHtml}
+          </div>
+
+          <div class="pl-map-zone">
+            <span class="pl-crop-mark pl-crop-tl"></span>
+            <span class="pl-crop-mark pl-crop-tr"></span>
+            <span class="pl-crop-mark pl-crop-bl"></span>
+            <span class="pl-crop-mark pl-crop-br"></span>
+            <img src="${mapSrc}" alt="Plan de localisation" class="pl-map-img">
+          </div>
+
+          <div class="pl-cover-footer-label">Plan de localisation — ${uniteText}</div>
+        </div>
+      `;
+
+      let subSheetsHtml = '';
+      for (let p = 0; p < photoPagesCount; p++) {
+        const sheetNum = p + 2;
+        const chunk = photosList.slice(p * 3, p * 3 + 3);
+        const slots = [0, 1, 2].map((slotIdx) => {
+          const photo = chunk[slotIdx];
+          if (!photo) {
+            return `<div class="pl-slot-card" style="border-style:dashed; border-color:#ccc;"></div>`;
+          }
+          const globalIdx = p * 3 + slotIdx + 1;
+          const legende = escapeHtml(photo.caption || `Cliché n° ${globalIdx}`);
+          return `
+            <div class="pl-slot-card">
+              <img src="${photo.src}" alt="${legende}">
+              <div class="pl-slot-caption">${legende}</div>
+            </div>
+          `;
+        }).join('');
+
+        subSheetsHtml += `
+          <div class="pl-sheet">
+            <div class="pl-top-bar">
+              <span>Planche photographique</span>
+              <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° ${sheetNum}/${totalSheets}</span>
+            </div>
+            <div class="pl-photos-three-grid">
+              ${slots}
+            </div>
+          </div>
+        `;
+      }
+
+      target.innerHTML = coverSheetHtml + subSheetsHtml;
+      return;
+    }
+
+    // Cas 2 : Pas de plan de localisation -> La planche photo démarre dès la page 1 (garde + 3 photos), puis 3 photos/page
+    const firstPagePhotos = photosList.slice(0, 3);
+    const remainingPhotos = photosList.slice(3);
+    const extraPagesCount = Math.ceil(remainingPhotos.length / 3);
+    const totalSheets = 1 + extraPagesCount;
+
+    const firstPageSlotsHtml = firstPagePhotos.length
+      ? `
+        <div class="pl-photos-three-grid" style="gap:3.5mm; padding:0;">
+          ${firstPagePhotos.map((photo, idx) => {
+            const legende = escapeHtml(photo.caption || `Cliché n° ${idx + 1}`);
+            return `
+              <div class="pl-slot-card" style="padding:3px 5px;">
+                <img src="${photo.src}" alt="${legende}" style="max-height:43mm;">
+                <div class="pl-slot-caption" style="font-size:8pt; margin-top:2px;">${legende}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `
+      : '';
+
+    const page1Html = `
+      <div class="pl-sheet">
+        <div>
+          <div class="pl-top-bar" style="margin-bottom:6px;">
+            <span>PLANCHE PHOTOGRAPHIQUE</span>
+            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° 1/${totalSheets}</span>
+          </div>
+          ${coverBoxHtml}
+        </div>
+        ${firstPageSlotsHtml}
+      </div>
+    `;
+
+    let extraSheetsHtml = '';
+    for (let p = 0; p < extraPagesCount; p++) {
       const sheetNum = p + 2;
-      const chunk = photosList.slice(p * 3, p * 3 + 3);
+      const chunk = remainingPhotos.slice(p * 3, p * 3 + 3);
       const slots = [0, 1, 2].map((slotIdx) => {
         const photo = chunk[slotIdx];
         if (!photo) {
           return `<div class="pl-slot-card" style="border-style:dashed; border-color:#ccc;"></div>`;
         }
-        const globalIdx = p * 3 + slotIdx + 1;
+        const globalIdx = 3 + p * 3 + slotIdx + 1;
         const legende = escapeHtml(photo.caption || `Cliché n° ${globalIdx}`);
         return `
           <div class="pl-slot-card">
@@ -1866,7 +1937,7 @@
         `;
       }).join('');
 
-      subSheetsHtml += `
+      extraSheetsHtml += `
         <div class="pl-sheet">
           <div class="pl-top-bar">
             <span>Planche photographique</span>
@@ -1879,7 +1950,7 @@
       `;
     }
 
-    target.innerHTML = coverSheetHtml + subSheetsHtml;
+    target.innerHTML = page1Html + extraSheetsHtml;
   }
 
   /* ---------------- NAVIGATION ---------------- */
