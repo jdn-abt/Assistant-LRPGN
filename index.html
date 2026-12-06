@@ -661,27 +661,14 @@
   .pl-cover-body {
     display: flex;
     align-items: stretch;
-    min-height: 62mm;
-  }
-  .pl-cover-emblem {
-    width: 28%;
-    border-right: 1px solid #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    background: #fafafa;
-  }
-  .pl-cover-emblem svg {
-    width: 34mm;
-    height: 44mm;
   }
   .pl-cover-info {
-    width: 72%;
-    padding: 8px 12px;
+    width: 100%;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-around;
+    gap: 10px;
     text-align: center;
     font-size: 9.8pt;
     font-weight: bold;
@@ -720,19 +707,6 @@
     object-fit: contain;
     display: block;
     margin: 0 auto;
-  }
-  .pl-map-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    color: #333;
-    font-size: 9pt;
-  }
-  .pl-map-placeholder svg {
-    width: 46mm;
-    height: 30mm;
   }
   .pl-cover-footer-label {
     text-align: center;
@@ -792,12 +766,6 @@
     .pl-cover-body {
       flex-direction: column;
       min-height: auto;
-    }
-    .pl-cover-emblem {
-      width: 100%;
-      border-right: none;
-      border-bottom: 1px solid #000;
-      padding: 6px;
     }
     .pl-cover-info {
       width: 100%;
@@ -1048,15 +1016,15 @@
             <div class="form-row">
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label for="pl-adresse">Adresse (affaire)</label>
-                <input type="text" id="pl-adresse" placeholder="Ex : 14 rue Michelet, 85000 LA ROCHE-SUR-YON">
+                <input type="text" id="pl-adresse" placeholder="rue à VILLE">
               </div>
             </div>
 
             <div class="form-row" style="margin-bottom:0;">
               <div class="form-group" style="grid-column: 1 / -1;">
-                <label for="pl-map-file">Plan de localisation (photo ou capture de carte)</label>
+                <label for="pl-map-file">Plan de localisation (optionnel)</label>
                 <input type="file" id="pl-map-file" accept="image/*" onchange="handlePlancheMapUpload(event)">
-                <span class="helper">Si aucun plan n'est inséré, un visuel générique de planche photographique s'affichera automatiquement dans l'encadré.</span>
+                <span class="helper">Si aucun plan n'est inséré, aucune zone de localisation n'est affichée sur la page de garde.</span>
                 <div id="pl-map-preview" class="photo-thumbs-grid"></div>
               </div>
             </div>
@@ -1067,7 +1035,7 @@
             <div class="form-group">
               <label for="pl-photos-input">Ajouter une ou plusieurs photos</label>
               <input type="file" id="pl-photos-input" accept="image/*" multiple onchange="handlePlanchePhotosUpload(event)">
-              <span class="helper">Les photos sont réparties automatiquement à raison de 3 photos par feuillet (feuillet 2, 3, etc.).</span>
+              <span class="helper">Les photos sont réparties automatiquement à raison de 3 photos par feuillet.</span>
               <div id="pl-photos-thumbs" class="photo-thumbs-grid"></div>
             </div>
           </div>
@@ -1815,51 +1783,17 @@
     `).join('');
   }
 
-  function getGendarmerieEmblemSvg() {
-    return `
-      <svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg" aria-label="Emblème Gendarmerie">
-        <defs>
-          <radialGradient id="flameGrad" cx="50%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#2b6cb0"/>
-            <stop offset="100%" stop-color="#112a4e"/>
-          </radialGradient>
-        </defs>
-        <path d="M60 12 C48 30, 50 48, 38 60 C24 52, 22 36, 26 24 C12 38, 12 66, 26 84 C16 80, 10 72, 8 64 C4 82, 16 102, 38 108 L82 108 C104 102, 116 82, 112 64 C110 72, 104 80, 94 84 C108 66, 108 38, 94 24 C98 36, 96 52, 82 60 C70 48, 72 30, 60 12 Z" fill="url(#flameGrad)"/>
-        <circle cx="60" cy="128" r="22" fill="url(#flameGrad)"/>
-      </svg>
-    `;
-  }
-
-  function getGenericPlancheMapSvg() {
-    return `
-      <div class="pl-map-placeholder">
-        <svg viewBox="0 0 180 110" xmlns="http://www.w3.org/2000/svg">
-          <rect x="4" y="4" width="172" height="102" rx="4" fill="#f3f5f8" stroke="#1b365d" stroke-width="2"/>
-          <path d="M20 82 L68 48 L112 68 L158 28" fill="none" stroke="#0969da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="20" cy="82" r="5" fill="#1b365d"/>
-          <circle cx="68" cy="48" r="5" fill="#1b365d"/>
-          <circle cx="112" cy="68" r="5" fill="#1b365d"/>
-          <circle cx="158" cy="28" r="6" fill="#cf222e"/>
-          <rect x="18" y="16" width="54" height="14" rx="2" fill="#e9eef5" stroke="#888" stroke-width="1"/>
-          <line x1="24" y1="23" x2="66" y2="23" stroke="#1b365d" stroke-width="2"/>
-        </svg>
-        <div><strong>PLAN DE LOCALISATION</strong></div>
-        <div class="helper">Aucun plan importé — sélectionnez un fichier image ci-dessus pour insérer le plan de localisation.</div>
-      </div>
-    `;
-  }
-
   function renderPlanchePhotographique(d, s) {
     const target = document.getElementById('pv-render-target');
     target.classList.add('planche-mode');
 
     const uniteText = escapeHtml(d.plUnite || s.unite || 'UNITÉ');
     const enqueteText = escapeHtml(d.plEnquete || 'ENQUETE PRELIMINAIRE');
-    const affaireText = escapeHtml(d.plAffaire || 'ACCIDENT CORPOREL DE LA CIRCULATION ROUTIERE');
-    const numPvText = escapeHtml(d.plNumPv || d.numPv || '00000');
+    const affaireText = escapeHtml(d.plAffaire || '');
+    const numPvText = escapeHtml(d.plNumPv || '');
     const datePvText = formatDateFR(d.plDatePv || d.dateFaits);
-    const pieceText = escapeHtml(d.plPiece || d.numPiece || '1');
-    const adresseText = escapeHtml(d.plAdresse || d.adresseFaits || 'X');
+    const pieceText = escapeHtml(d.plPiece || '');
+    const adresseText = escapeHtml(d.plAdresse || '');
 
     const photosList = Array.isArray(d.plPhotos) ? d.plPhotos : planchePhotos;
     const mapSrc = d.plMapSrc || plancheMapDataUrl;
@@ -1867,16 +1801,30 @@
     const photoPagesCount = Math.ceil(photosList.length / 3);
     const totalSheets = 1 + photoPagesCount;
 
-    const mapContentHtml = mapSrc
-      ? `<img src="${mapSrc}" alt="Plan de localisation" class="pl-map-img">`
-      : getGenericPlancheMapSvg();
+    const pieceHeaderPart = pieceText ? ` - Pièce n° ${pieceText}` : '';
+    const pvHeaderPart = numPvText
+      ? `PV n° ${numPvText}/${escapeHtml(String(d.annee || new Date().getFullYear()))}`
+      : `PV n° .../${escapeHtml(String(d.annee || new Date().getFullYear()))}`;
+
+    const mapZoneHtml = mapSrc
+      ? `
+        <div class="pl-map-zone">
+          <span class="pl-crop-mark pl-crop-tl"></span>
+          <span class="pl-crop-mark pl-crop-tr"></span>
+          <span class="pl-crop-mark pl-crop-bl"></span>
+          <span class="pl-crop-mark pl-crop-br"></span>
+          <img src="${mapSrc}" alt="Plan de localisation" class="pl-map-img">
+        </div>
+        <div class="pl-cover-footer-label">Plan de localisation — ${uniteText}</div>
+      `
+      : '';
 
     const coverSheetHtml = `
       <div class="pl-sheet">
         <div>
           <div class="pl-top-bar">
             <span>PLANCHE PHOTOGRAPHIQUE</span>
-            <span>PV n° ${numPvText}/${escapeHtml(String(d.annee || new Date().getFullYear()))} - Pièce n° ${pieceText} - Feuillet n° 1/${totalSheets}</span>
+            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° 1/${totalSheets}</span>
           </div>
 
           <div class="pl-cover-box">
@@ -1885,26 +1833,17 @@
               <div class="unit-name">${uniteText}</div>
             </div>
             <div class="pl-cover-body">
-              <div class="pl-cover-emblem">${getGendarmerieEmblemSvg()}</div>
               <div class="pl-cover-info">
                 <div>${enqueteText}</div>
-                <div>${affaireText}</div>
-                <div>PV n° ${numPvText} du ${datePvText}</div>
-                <div>AFFAIRE : ${adresseText}</div>
+                ${affaireText ? `<div>${affaireText}</div>` : ''}
+                <div>PV n° ${numPvText || '...'} du ${datePvText}</div>
+                ${adresseText ? `<div>AFFAIRE : ${adresseText}</div>` : ''}
               </div>
             </div>
           </div>
         </div>
 
-        <div class="pl-map-zone">
-          <span class="pl-crop-mark pl-crop-tl"></span>
-          <span class="pl-crop-mark pl-crop-tr"></span>
-          <span class="pl-crop-mark pl-crop-bl"></span>
-          <span class="pl-crop-mark pl-crop-br"></span>
-          ${mapContentHtml}
-        </div>
-
-        <div class="pl-cover-footer-label">Plan de localisation — ${uniteText}</div>
+        ${mapZoneHtml}
       </div>
     `;
 
@@ -1931,7 +1870,7 @@
         <div class="pl-sheet">
           <div class="pl-top-bar">
             <span>Planche photographique</span>
-            <span>PV n° ${numPvText}/${escapeHtml(String(d.annee || new Date().getFullYear()))} - Pièce n° ${pieceText} - Feuillet n° ${sheetNum}/${totalSheets}</span>
+            <span>${pvHeaderPart}${pieceHeaderPart} - Feuillet n° ${sheetNum}/${totalSheets}</span>
           </div>
           <div class="pl-photos-three-grid">
             ${slots}
@@ -1993,7 +1932,7 @@
       updatedAt: new Date().toISOString(),
       codeUnite: s.codeUnite,
       codeUniteCustom: false,
-      numPv: type === 'planche_photo' ? '97' : '-',
+      numPv: type === 'planche_photo' ? '' : '-',
       annee: new Date().getFullYear(),
       dossierJustice: '',
       numPiece: '',
@@ -2018,10 +1957,10 @@
       // Planche photographique
       plUnite: s.unite || 'PSIG LA-ROCHE-SUR-YON',
       plEnquete: 'ENQUETE PRELIMINAIRE',
-      plAffaire: 'ACCIDENT CORPOREL DE LA CIRCULATION ROUTIERE',
-      plNumPv: '97',
+      plAffaire: '',
+      plNumPv: '',
       plDatePv: today,
-      plPiece: '1',
+      plPiece: '',
       plAdresse: '',
       plMapSrc: '',
       plPhotos: [],
@@ -2087,11 +2026,11 @@
     // Planche photographique
     document.getElementById('pl-unite').value = data.plUnite || s.unite || '';
     document.getElementById('pl-enquete').value = data.plEnquete || 'ENQUETE PRELIMINAIRE';
-    document.getElementById('pl-affaire').value = data.plAffaire || 'ACCIDENT CORPOREL DE LA CIRCULATION ROUTIERE';
-    document.getElementById('pl-num-pv').value = data.plNumPv || (data.numPv !== '-' ? data.numPv : '');
+    document.getElementById('pl-affaire').value = data.plAffaire || '';
+    document.getElementById('pl-num-pv').value = data.plNumPv || '';
     document.getElementById('pl-date-pv').value = data.plDatePv || data.dateFaits || getTodayISO();
-    document.getElementById('pl-piece').value = data.plPiece || data.numPiece || '1';
-    document.getElementById('pl-adresse').value = data.plAdresse || data.adresseFaits || '';
+    document.getElementById('pl-piece').value = data.plPiece || '';
+    document.getElementById('pl-adresse').value = data.plAdresse || '';
     plancheMapDataUrl = data.plMapSrc || '';
     planchePhotos = Array.isArray(data.plPhotos) ? [...data.plPhotos] : [];
     renderPlancheMapPreview();
@@ -2212,7 +2151,7 @@
     const isPv1 = type === 'interpellation';
 
     if (isPlanche) {
-      const plNum = document.getElementById('pl-num-pv').value.trim() || '-';
+      const plNum = document.getElementById('pl-num-pv').value.trim();
       const plAdr = document.getElementById('pl-adresse').value.trim();
       const plAff = document.getElementById('pl-affaire').value.trim();
       const plDt = document.getElementById('pl-date-pv').value;
@@ -2222,7 +2161,7 @@
         type: 'planche_photo',
         status: statusOverride || prevStatus,
         updatedAt: new Date().toISOString(),
-        numPv: plNum,
+        numPv: plNum || '-',
         annee: plDt ? plDt.slice(0, 4) : new Date().getFullYear(),
         dateFaits: plDt,
         infraction: plAff || 'Planche photographique',
@@ -2232,7 +2171,7 @@
         plAffaire: plAff,
         plNumPv: plNum,
         plDatePv: plDt,
-        plPiece: document.getElementById('pl-piece').value.trim() || '1',
+        plPiece: document.getElementById('pl-piece').value.trim(),
         plAdresse: plAdr,
         plMapSrc: plancheMapDataUrl,
         plPhotos: [...planchePhotos]
