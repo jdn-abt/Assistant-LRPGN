@@ -1178,7 +1178,7 @@
               </div>
               <div class="form-group">
                 <label for="pl-affaire">Affaire</label>
-                <input type="text" id="pl-affaire" placeholder="Ex : ACCIDENT CORPOREL DE LA CIRCULATION ROUTIERE">
+                <input type="text" id="pl-affaire" placeholder="Ex : Dégradations">
               </div>
             </div>
 
@@ -1199,7 +1199,7 @@
 
             <div class="form-row">
               <div class="form-group" style="grid-column: 1 / -1;">
-                <label for="pl-adresse">Adresse (affaire)</label>
+                <label for="pl-adresse">Adresse</label>
                 <div class="input-with-icon">
                   <input type="text" id="pl-adresse" placeholder="Ex : 12 rue de la Paix, LA ROCHE-SUR-YON">
                   <button type="button" class="btn btn-primary btn-sm" onclick="geocodePlancheAddress()">Localiser sur la carte</button>
@@ -2250,7 +2250,7 @@
     const query = document.getElementById('pl-adresse').value.trim();
     const statusEl = document.getElementById('pl-map-status');
     if (!query) {
-      alert('Veuillez saisir une adresse ou commune dans le champ « Adresse (affaire) ».');
+      alert('Veuillez saisir une adresse ou commune dans le champ « Adresse ».');
       return;
     }
 
