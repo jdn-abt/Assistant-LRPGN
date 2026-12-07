@@ -1936,7 +1936,7 @@
   let plLeafletMap = null;
   let plTileLayer = null;
   let plMarker = null;
-  let plCurrentCoords = [46.6705, -1.4264]; // La Roche-sur-Yon par défaut
+  let plCurrentCoords = [46.6705, -1.4264];
 
   /* ---------------- INITIALISATION ---------------- */
   window.addEventListener('DOMContentLoaded', () => {
@@ -2258,7 +2258,6 @@
     if (statusEl) statusEl.textContent = 'Recherche de l\'adresse en cours...';
 
     try {
-      // 1. Base Adresse Nationale (api-adresse.data.gouv.fr)
       const banResp = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=1`);
       if (banResp.ok) {
         const banData = await banResp.json();
@@ -2278,7 +2277,6 @@
         }
       }
 
-      // 2. Repli Nominatim (OpenStreetMap)
       const nomResp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
       if (nomResp.ok) {
         const nomData = await nomResp.json();
@@ -2386,7 +2384,6 @@
 
       await Promise.all(tasks);
 
-      // Dessiner le repère de localisation s'il est activé
       if (showPin && plMarker) {
         const mLatLng = plMarker.getLatLng();
         const mTileX = lon2tile(mLatLng.lng, zoom);
@@ -2395,13 +2392,11 @@
         const pinY = outH / 2 + (mTileY - centerTileY) * tileSize;
 
         if (pinX >= 0 && pinX <= outW && pinY >= 0 && pinY <= outH) {
-          // Cercle de halo
           ctx.beginPath();
           ctx.arc(pinX, pinY, 22, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(207, 34, 46, 0.22)';
           ctx.fill();
 
-          // Épingle rouge avec contour blanc
           ctx.save();
           ctx.translate(pinX, pinY);
           ctx.beginPath();
@@ -2423,14 +2418,12 @@
         }
       }
 
-      // Bandeau discret de source en bas à droite
       ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
       ctx.fillRect(outW - 195, outH - 22, 195, 22);
       ctx.fillStyle = '#222';
       ctx.font = '11px Arial, sans-serif';
       ctx.fillText(mode === 'satellite' ? 'Vue aérienne — Esri' : 'Plan — © OpenStreetMap', outW - 186, outH - 7);
 
-      // Cadre fin
       ctx.strokeStyle = '#222';
       ctx.lineWidth = 2;
       ctx.strokeRect(1, 1, outW - 2, outH - 2);
@@ -2753,7 +2746,7 @@
             <div>${enqueteText}</div>
             ${affaireText ? `<div>${affaireText}</div>` : ''}
             <div>PV n° ${numPvText || '...'} du ${datePvText}</div>
-            ${adresseText ? `<div>AFFAIRE : ${adresseText}</div>` : ''}
+            ${adresseText ? `<div>${adresseText}</div>` : ''}
           </div>
         </div>
       </div>
