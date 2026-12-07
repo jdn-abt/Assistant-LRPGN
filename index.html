@@ -11,6 +11,11 @@
 <meta name="application-name" content="LRPGN Mobilité">
 <meta name="theme-color" content="#062653">
 <link rel="manifest" href="manifest.json">
+
+<!-- Leaflet pour la cartographie interactive (Plan / Satellite) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
 <style>
   :root {
     --primary: #1b365d;
@@ -180,6 +185,7 @@
   .btn-danger { background: #fff; color: var(--danger); border-color: var(--danger); }
   .btn-danger:hover { background: #ffebe9; }
   .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.82rem; }
+  .btn-xs { padding: 0.22rem 0.45rem; font-size: 0.76rem; }
 
   /* Formulaires */
   .form-section {
@@ -198,6 +204,11 @@
     padding: 0.4rem 0.75rem;
     border-radius: 4px;
     margin: -1rem -1rem 0.9rem -1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
   .form-row {
     display: grid;
@@ -264,6 +275,52 @@
   .helper {
     font-size: 0.78rem;
     color: var(--muted);
+  }
+
+  /* Cartographie interactive Planche Photographique */
+  .map-builder-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    background: #f8fafc;
+    margin-top: 0.35rem;
+  }
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.65rem;
+  }
+  .map-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    border: 1.5px solid #333;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #e5e7eb;
+    z-index: 1;
+  }
+  #pl-leaflet-map {
+    width: 100%;
+    height: 100%;
+  }
+  .map-frame-overlay {
+    position: absolute;
+    inset: 10px;
+    border: 1.5px dashed rgba(27, 54, 93, 0.75);
+    pointer-events: none;
+    z-index: 500;
+  }
+  .map-status-line {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.45rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
   /* Dictée vocale */
@@ -334,29 +391,64 @@
   .conditional-box.visible { display: block; }
 
   /* Aperçu miniatures photos dans l'éditeur */
+  .pl-tools-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .pl-counter-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+  }
   .photo-thumbs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
     gap: 0.65rem;
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
   }
   .photo-thumb-card {
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 0.4rem;
+    padding: 0.45rem;
     background: #fff;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
   }
+  .photo-thumb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .photo-thumb-actions {
+    display: flex;
+    gap: 0.2rem;
+  }
   .photo-thumb-card img {
     width: 100%;
-    height: 105px;
+    height: 115px;
     object-fit: cover;
     border-radius: 4px;
     display: block;
+    background: #f3f5f8;
   }
-  .photo-thumb-card input[type="text"] {
+  .photo-thumb-card input[type="text"],
+  .photo-thumb-card select {
     font-size: 0.78rem;
     padding: 0.3rem 0.45rem;
   }
@@ -400,6 +492,9 @@
     }
     .pv-grid {
       grid-template-columns: 1fr;
+    }
+    .map-canvas-wrap {
+      height: 250px;
     }
     table.list-table {
       min-width: 100%;
@@ -772,12 +867,13 @@
 
   .pl-map-zone img.pl-map-img {
     max-width: 100%;
-    max-height: 112mm;
+    max-height: 118mm;
     width: auto;
     height: auto;
     object-fit: contain;
     display: block;
     margin: 0 auto;
+    border: 1px solid #333;
   }
   .pl-cover-footer-label {
     text-align: center;
@@ -979,7 +1075,7 @@
       <img
         src="logo-lrpgn-mobilite.png"
         alt="LRPGN Mobilité"
-        onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='logo-lrpgn-mobilite.png';}else if(!this.dataset.triedNum){this.dataset.triedNum='1';this.src='1000066325.png';}"
+        onerror="if(!this.dataset.triedWebp){this.dataset.triedWebp='1';this.src='logo-lrpgn-mobilite.webp';}else if(!this.dataset.triedNum){this.dataset.triedNum='1';this.src='1000066325.png';}"
       >
     </div>
   </div>
@@ -1034,7 +1130,7 @@
         <div class="pv-choice">
           <div>
             <h4>5. Planche photographique</h4>
-            <p>Page de garde avec unité, type d'enquête, affaire, numéro de PV, adresse et plan de localisation, suivie de feuillets à 3 photos légendées par page.</p>
+            <p>Page de garde avec unité, type d'enquête, affaire, numéro de PV, adresse et plan de localisation (généré depuis l'adresse ou importé), suivie de feuillets à 3 photos légendées par page.</p>
           </div>
           <button class="btn btn-primary" onclick="startNewPV('planche_photo')">Rédiger cette planche</button>
         </div>
@@ -1104,26 +1200,70 @@
             <div class="form-row">
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label for="pl-adresse">Adresse (affaire)</label>
-                <input type="text" id="pl-adresse" placeholder="rue à VILLE">
+                <div class="input-with-icon">
+                  <input type="text" id="pl-adresse" placeholder="Ex : 12 rue de la Paix, LA ROCHE-SUR-YON">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="geocodePlancheAddress()">Localiser sur la carte</button>
+                </div>
+                <span class="helper">Saisissez une adresse ou commune puis cliquez sur « Localiser sur la carte » pour centrer le plan de localisation.</span>
               </div>
             </div>
 
+            <!-- Générateur de plan de localisation (Carte interactive + import secours) -->
             <div class="form-row" style="margin-bottom:0;">
               <div class="form-group" style="grid-column: 1 / -1;">
-                <label for="pl-map-file">Plan de localisation (optionnel)</label>
-                <input type="file" id="pl-map-file" accept="image/*" onchange="handlePlancheMapUpload(event)">
-                <span class="helper">Si aucun plan n'est inséré, aucune zone de localisation n'est affichée et les clichés démarrent dès la première page.</span>
+                <label>Plan de localisation (carte interactive depuis l'adresse ou image importée)</label>
+                <div class="map-builder-box">
+                  <div class="map-toolbar">
+                    <label for="pl-map-layer" style="margin:0; font-size:0.8rem;">Vue :</label>
+                    <select id="pl-map-layer" style="width:auto; padding:0.32rem 0.55rem; font-size:0.84rem;" onchange="switchPlancheMapLayer()">
+                      <option value="plan">Plan (rues / routes)</option>
+                      <option value="satellite">Satellite (vue aérienne)</option>
+                    </select>
+                    <label style="display:inline-flex; align-items:center; gap:0.3rem; font-size:0.8rem; font-weight:500; cursor:pointer; margin:0;">
+                      <input type="checkbox" id="pl-map-show-pin" checked onchange="togglePlancheMarker()" style="width:auto;">
+                      Repère lieux
+                    </label>
+                    <button type="button" class="btn btn-sm btn-success" id="btn-capture-map" onclick="capturePlancheMapToImage()">Valider ce cadrage pour la planche</button>
+                  </div>
+
+                  <div class="map-canvas-wrap">
+                    <div id="pl-leaflet-map"></div>
+                    <div class="map-frame-overlay" title="Cadre de capture du plan de localisation"></div>
+                  </div>
+
+                  <div class="map-status-line">
+                    <span id="pl-map-status">Déplacez la carte, zoomez ou glissez le repère bleu, puis cliquez sur « Valider ce cadrage ».</span>
+                    <span id="pl-map-coords"></span>
+                  </div>
+                </div>
+
+                <div style="margin-top:0.65rem;">
+                  <label for="pl-map-file" style="font-size:0.8rem; color:var(--muted);">Ou importer manuellement un fichier image de plan (mode hors-ligne / secours) :</label>
+                  <input type="file" id="pl-map-file" accept="image/*" onchange="handlePlancheMapUpload(event)">
+                </div>
+
                 <div id="pl-map-preview" class="photo-thumbs-grid"></div>
               </div>
             </div>
           </div>
 
           <div class="form-section">
-            <div class="form-section-title">Clichés photographiques (3 photos avec légende par feuillet)</div>
+            <div class="form-section-title">
+              <span>Clichés photographiques (3 photos avec légende par feuillet)</span>
+              <span id="pl-sheets-counter" class="pl-counter-pill">0 cliché — 1 feuillet</span>
+            </div>
             <div class="form-group">
               <label for="pl-photos-input">Ajouter une ou plusieurs photos</label>
               <input type="file" id="pl-photos-input" accept="image/*" multiple onchange="handlePlanchePhotosUpload(event)">
-              <span class="helper">Les photos sont réparties à raison de 3 photos par feuillet.</span>
+
+              <div class="pl-tools-bar">
+                <span class="helper">Réorganisation par flèches ↑/↓, rotation 90° ↺/↻ et légendes rapides :</span>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" onclick="autoNumberPlancheCaptions(false)">Numéroter les légendes vides</button>
+                  <button type="button" class="btn btn-sm" onclick="autoNumberPlancheCaptions(true)">Préfixer tous les clichés (Cliché n° X)</button>
+                </div>
+              </div>
+
               <div id="pl-photos-thumbs" class="photo-thumbs-grid"></div>
             </div>
           </div>
@@ -1792,6 +1932,12 @@
   let activeMicTargetId = null;
   let micBaseText = '';
 
+  /* Carte interactive planche photographique */
+  let plLeafletMap = null;
+  let plTileLayer = null;
+  let plMarker = null;
+  let plCurrentCoords = [46.6705, -1.4264]; // La Roche-sur-Yon par défaut
+
   /* ---------------- INITIALISATION ---------------- */
   window.addEventListener('DOMContentLoaded', () => {
     loadSettingsToForm();
@@ -2005,6 +2151,301 @@
     }
   }
 
+  /* ---------------- CARTE INTERACTIVE PLANCHE PHOTOGRAPHIQUE ---------------- */
+  function getTileConfig(mode) {
+    if (mode === 'satellite') {
+      return {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Esri World Imagery',
+        maxZoom: 19
+      };
+    }
+    return {
+      url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      attribution: '© OpenStreetMap',
+      maxZoom: 19
+    };
+  }
+
+  function initPlancheMap() {
+    const mapDiv = document.getElementById('pl-leaflet-map');
+    const statusEl = document.getElementById('pl-map-status');
+    if (!mapDiv) return;
+
+    if (typeof L === 'undefined') {
+      if (statusEl) statusEl.textContent = 'Carte interactive indisponible hors-ligne : utilisez l\'import d\'image ci-dessous.';
+      return;
+    }
+
+    if (!plLeafletMap) {
+      plLeafletMap = L.map('pl-leaflet-map', {
+        center: plCurrentCoords,
+        zoom: 16
+      });
+
+      const cfg = getTileConfig(document.getElementById('pl-map-layer').value || 'plan');
+      plTileLayer = L.tileLayer(cfg.url, {
+        attribution: cfg.attribution,
+        maxZoom: cfg.maxZoom,
+        crossOrigin: 'anonymous'
+      }).addTo(plLeafletMap);
+
+      plMarker = L.marker(plCurrentCoords, { draggable: true }).addTo(plLeafletMap);
+      plMarker.on('dragend', () => {
+        const ll = plMarker.getLatLng();
+        plCurrentCoords = [ll.lat, ll.lng];
+        updateMapCoordsDisplay();
+      });
+
+      plLeafletMap.on('moveend', () => {
+        const c = plLeafletMap.getCenter();
+        updateMapCoordsDisplay(c.lat, c.lng);
+      });
+    }
+
+    setTimeout(() => {
+      if (plLeafletMap) {
+        plLeafletMap.invalidateSize();
+        updateMapCoordsDisplay();
+      }
+    }, 150);
+  }
+
+  function updateMapCoordsDisplay(lat, lng) {
+    const el = document.getElementById('pl-map-coords');
+    if (!el) return;
+    const targetLat = lat !== undefined ? lat : plCurrentCoords[0];
+    const targetLng = lng !== undefined ? lng : plCurrentCoords[1];
+    el.textContent = `${targetLat.toFixed(5)}, ${targetLng.toFixed(5)}`;
+  }
+
+  function switchPlancheMapLayer() {
+    if (!plLeafletMap || typeof L === 'undefined') return;
+    const mode = document.getElementById('pl-map-layer').value;
+    const cfg = getTileConfig(mode);
+    if (plTileLayer) {
+      plLeafletMap.removeLayer(plTileLayer);
+    }
+    plTileLayer = L.tileLayer(cfg.url, {
+      attribution: cfg.attribution,
+      maxZoom: cfg.maxZoom,
+      crossOrigin: 'anonymous'
+    }).addTo(plLeafletMap);
+  }
+
+  function togglePlancheMarker() {
+    if (!plLeafletMap || !plMarker) return;
+    const show = document.getElementById('pl-map-show-pin').checked;
+    if (show) {
+      if (!plLeafletMap.hasLayer(plMarker)) plMarker.addTo(plLeafletMap);
+      plMarker.setLatLng(plLeafletMap.getCenter());
+      const c = plLeafletMap.getCenter();
+      plCurrentCoords = [c.lat, c.lng];
+    } else {
+      if (plLeafletMap.hasLayer(plMarker)) plLeafletMap.removeLayer(plMarker);
+    }
+  }
+
+  async function geocodePlancheAddress() {
+    const query = document.getElementById('pl-adresse').value.trim();
+    const statusEl = document.getElementById('pl-map-status');
+    if (!query) {
+      alert('Veuillez saisir une adresse ou commune dans le champ « Adresse (affaire) ».');
+      return;
+    }
+
+    initPlancheMap();
+    if (statusEl) statusEl.textContent = 'Recherche de l\'adresse en cours...';
+
+    try {
+      // 1. Base Adresse Nationale (api-adresse.data.gouv.fr)
+      const banResp = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=1`);
+      if (banResp.ok) {
+        const banData = await banResp.json();
+        if (banData.features && banData.features.length > 0) {
+          const feat = banData.features[0];
+          const [lng, lat] = feat.geometry.coordinates;
+          plCurrentCoords = [lat, lng];
+          if (plLeafletMap) {
+            plLeafletMap.setView(plCurrentCoords, 17);
+            if (plMarker && document.getElementById('pl-map-show-pin').checked) {
+              plMarker.setLatLng(plCurrentCoords);
+            }
+          }
+          updateMapCoordsDisplay(lat, lng);
+          if (statusEl) statusEl.textContent = `Localisé : ${feat.properties.label}. Ajustez le zoom puis validez le cadrage.`;
+          return;
+        }
+      }
+
+      // 2. Repli Nominatim (OpenStreetMap)
+      const nomResp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+      if (nomResp.ok) {
+        const nomData = await nomResp.json();
+        if (nomData && nomData.length > 0) {
+          const lat = parseFloat(nomData[0].lat);
+          const lng = parseFloat(nomData[0].lon);
+          plCurrentCoords = [lat, lng];
+          if (plLeafletMap) {
+            plLeafletMap.setView(plCurrentCoords, 17);
+            if (plMarker && document.getElementById('pl-map-show-pin').checked) {
+              plMarker.setLatLng(plCurrentCoords);
+            }
+          }
+          updateMapCoordsDisplay(lat, lng);
+          if (statusEl) statusEl.textContent = `Localisé : ${nomData[0].display_name}. Ajustez le zoom puis validez le cadrage.`;
+          return;
+        }
+      }
+
+      if (statusEl) statusEl.textContent = 'Adresse introuvable. Précisez la commune ou déplacez manuellement la carte.';
+    } catch (err) {
+      console.error('Erreur géocodage :', err);
+      if (statusEl) statusEl.textContent = 'Erreur réseau lors de la recherche. Utilisez le déplacement manuel ou l\'import d\'image.';
+    }
+  }
+
+  function lon2tile(lon, zoom) {
+    return ((lon + 180) / 360) * Math.pow(2, zoom);
+  }
+
+  function lat2tile(lat, zoom) {
+    const rad = (lat * Math.PI) / 180;
+    return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * Math.pow(2, zoom);
+  }
+
+  function loadCorsImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  async function capturePlancheMapToImage() {
+    const statusEl = document.getElementById('pl-map-status');
+    const btn = document.getElementById('btn-capture-map');
+
+    if (!plLeafletMap) {
+      alert('La carte interactive n\'est pas initialisée.');
+      return;
+    }
+
+    const mode = document.getElementById('pl-map-layer').value || 'plan';
+    const showPin = document.getElementById('pl-map-show-pin').checked;
+    const center = plLeafletMap.getCenter();
+    const zoom = Math.round(plLeafletMap.getZoom());
+
+    const outW = 1000;
+    const outH = 640;
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Génération de l\'image du plan de localisation...';
+
+    try {
+      const tileSize = 256;
+      const centerTileX = lon2tile(center.lng, zoom);
+      const centerTileY = lat2tile(center.lat, zoom);
+
+      const minTileX = Math.floor(centerTileX - outW / (2 * tileSize));
+      const maxTileX = Math.floor(centerTileX + outW / (2 * tileSize));
+      const minTileY = Math.floor(centerTileY - outH / (2 * tileSize));
+      const maxTileY = Math.floor(centerTileY + outH / (2 * tileSize));
+
+      const maxIndex = Math.pow(2, zoom);
+      const subs = ['a', 'b', 'c'];
+      const tasks = [];
+
+      for (let tx = minTileX; tx <= maxTileX; tx++) {
+        for (let ty = minTileY; ty <= maxTileY; ty++) {
+          if (ty < 0 || ty >= maxIndex) continue;
+          const wrappedX = ((tx % maxIndex) + maxIndex) % maxIndex;
+          const sub = subs[Math.abs(tx + ty) % subs.length];
+          const url = mode === 'satellite'
+            ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wrappedX}`
+            : `https://${sub}.tile.openstreetmap.org/${zoom}/${wrappedX}/${ty}.png`;
+
+          const drawX = Math.round(outW / 2 + (tx - centerTileX) * tileSize);
+          const drawY = Math.round(outH / 2 + (ty - centerTileY) * tileSize);
+
+          tasks.push(
+            loadCorsImage(url)
+              .then((img) => {
+                ctx.drawImage(img, drawX, drawY, tileSize, tileSize);
+              })
+              .catch(() => {})
+          );
+        }
+      }
+
+      await Promise.all(tasks);
+
+      // Dessiner le repère de localisation s'il est activé
+      if (showPin && plMarker) {
+        const mLatLng = plMarker.getLatLng();
+        const mTileX = lon2tile(mLatLng.lng, zoom);
+        const mTileY = lat2tile(mLatLng.lat, zoom);
+        const pinX = outW / 2 + (mTileX - centerTileX) * tileSize;
+        const pinY = outH / 2 + (mTileY - centerTileY) * tileSize;
+
+        if (pinX >= 0 && pinX <= outW && pinY >= 0 && pinY <= outH) {
+          // Cercle de halo
+          ctx.beginPath();
+          ctx.arc(pinX, pinY, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(207, 34, 46, 0.22)';
+          ctx.fill();
+
+          // Épingle rouge avec contour blanc
+          ctx.save();
+          ctx.translate(pinX, pinY);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(-13, -14, -15, -32, 0, -32);
+          ctx.bezierCurveTo(15, -32, 13, -14, 0, 0);
+          ctx.closePath();
+          ctx.fillStyle = '#cf222e';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, -21, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Bandeau discret de source en bas à droite
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.fillRect(outW - 195, outH - 22, 195, 22);
+      ctx.fillStyle = '#222';
+      ctx.font = '11px Arial, sans-serif';
+      ctx.fillText(mode === 'satellite' ? 'Vue aérienne — Esri' : 'Plan — © OpenStreetMap', outW - 186, outH - 7);
+
+      // Cadre fin
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, outW - 2, outH - 2);
+
+      plancheMapDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+      renderPlancheMapPreview();
+      if (statusEl) statusEl.textContent = 'Plan de localisation validé et inséré dans la planche photographique.';
+    } catch (err) {
+      console.error('Erreur capture plan :', err);
+      alert('Impossible de capturer les tuiles cartographiques (sécurité navigateur ou réseau). Utilisez l\'import manuel d\'image ci-dessous.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   /* ---------------- PHOTOS ÉTAT DES LIEUX, CORPS DU DÉLIT & POLICE ROUTE ---------------- */
   function compressImageFile(file, maxWidth = 1100, quality = 0.78) {
     return new Promise((resolve, reject) => {
@@ -2025,6 +2466,24 @@
       };
       reader.onerror = reject;
       reader.readAsDataURL(file);
+    });
+  }
+
+  function rotateDataUrl90(dataUrl, direction) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.height;
+        canvas.height = img.width;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((direction === 'right' ? 90 : -90) * Math.PI / 180);
+        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
     });
   }
 
@@ -2106,12 +2565,12 @@
     return `<div class="pv-photos-block">${items}</div>`;
   }
 
-  /* ---------------- PLANCHE PHOTOGRAPHIQUE (PLAN + 3 PHOTOS/PAGE) ---------------- */
+  /* ---------------- PLANCHE PHOTOGRAPHIQUE (PLAN + 3 PHOTOS/PAGE + OUTILS) ---------------- */
   async function handlePlancheMapUpload(event) {
     const file = (event.target.files || [])[0];
     if (!file) return;
     try {
-      plancheMapDataUrl = await compressImageFile(file, 1280, 0.82);
+      plancheMapDataUrl = await compressImageFile(file, 1280, 0.84);
       renderPlancheMapPreview();
     } catch (e) {
       console.error('Erreur chargement plan :', e);
@@ -2126,15 +2585,19 @@
 
   function renderPlancheMapPreview() {
     const container = document.getElementById('pl-map-preview');
+    updatePlancheSheetsCounter();
     if (!container) return;
     if (!plancheMapDataUrl) {
       container.innerHTML = '';
       return;
     }
     container.innerHTML = `
-      <div class="photo-thumb-card">
-        <img src="${plancheMapDataUrl}" alt="Plan de localisation">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removePlancheMap()">Retirer le plan</button>
+      <div class="photo-thumb-card" style="grid-column: 1 / -1; max-width: 340px;">
+        <div class="photo-thumb-header">
+          <span>Plan de localisation actif</span>
+          <button type="button" class="btn btn-xs btn-danger" onclick="removePlancheMap()">Retirer</button>
+        </div>
+        <img src="${plancheMapDataUrl}" alt="Plan de localisation" style="height:150px; object-fit:contain;">
       </div>
     `;
   }
@@ -2163,13 +2626,67 @@
     if (item) item.caption = value;
   }
 
+  function applyQuickPlanchePreset(photoId, index, presetVal) {
+    if (!presetVal) return;
+    const item = planchePhotos.find(p => p.id === photoId);
+    if (!item) return;
+    item.caption = `Cliché n° ${index + 1} : ${presetVal}`;
+    renderPlanchePhotosThumbnails();
+  }
+
+  function autoNumberPlancheCaptions(forcePrefixAll) {
+    if (!planchePhotos.length) return;
+    planchePhotos.forEach((p, idx) => {
+      const prefix = `Cliché n° ${idx + 1}`;
+      const current = (p.caption || '').trim();
+      if (!current) {
+        p.caption = prefix;
+      } else if (forcePrefixAll && !/^cliché\s*n°\s*\d+/i.test(current)) {
+        p.caption = `${prefix} : ${current}`;
+      }
+    });
+    renderPlanchePhotosThumbnails();
+  }
+
+  function movePlanchePhoto(index, delta) {
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= planchePhotos.length) return;
+    const temp = planchePhotos[index];
+    planchePhotos[index] = planchePhotos[targetIdx];
+    planchePhotos[targetIdx] = temp;
+    renderPlanchePhotosThumbnails();
+  }
+
+  async function rotatePlanchePhoto(photoId, direction) {
+    const item = planchePhotos.find(p => p.id === photoId);
+    if (!item) return;
+    try {
+      item.src = await rotateDataUrl90(item.src, direction);
+      renderPlanchePhotosThumbnails();
+    } catch (e) {
+      console.error('Erreur rotation photo :', e);
+    }
+  }
+
   function removePlanchePhoto(photoId) {
     planchePhotos = planchePhotos.filter(p => p.id !== photoId);
     renderPlanchePhotosThumbnails();
   }
 
+  function updatePlancheSheetsCounter() {
+    const el = document.getElementById('pl-sheets-counter');
+    if (!el) return;
+    const count = planchePhotos.length;
+    const hasMap = !!plancheMapDataUrl;
+    const totalSheets = hasMap
+      ? (1 + Math.ceil(count / 3))
+      : (1 + Math.ceil(Math.max(0, count - 3) / 3));
+    el.textContent = `${count} cliché${count > 1 ? 's' : ''} — ${totalSheets} feuillet${totalSheets > 1 ? 's' : ''}`;
+  }
+
   function renderPlanchePhotosThumbnails() {
     const container = document.getElementById('pl-photos-thumbs');
+    updatePlancheSheetsCounter();
     if (!container) return;
     if (!planchePhotos.length) {
       container.innerHTML = '';
@@ -2177,7 +2694,25 @@
     }
     container.innerHTML = planchePhotos.map((p, idx) => `
       <div class="photo-thumb-card">
+        <div class="photo-thumb-header">
+          <span>Cliché n° ${idx + 1}</span>
+          <div class="photo-thumb-actions">
+            <button type="button" class="btn btn-xs" title="Monter" ${idx === 0 ? 'disabled' : ''} onclick="movePlanchePhoto(${idx}, -1)">↑</button>
+            <button type="button" class="btn btn-xs" title="Descendre" ${idx === planchePhotos.length - 1 ? 'disabled' : ''} onclick="movePlanchePhoto(${idx}, 1)">↓</button>
+            <button type="button" class="btn btn-xs" title="Pivoter gauche 90°" onclick="rotatePlanchePhoto('${p.id}', 'left')">↺</button>
+            <button type="button" class="btn btn-xs" title="Pivoter droite 90°" onclick="rotatePlanchePhoto('${p.id}', 'right')">↻</button>
+          </div>
+        </div>
         <img src="${p.src}" alt="Cliché ${idx + 1}">
+        <select onchange="applyQuickPlanchePreset('${p.id}', ${idx}, this.value)">
+          <option value="">-- Légende rapide (optionnel) --</option>
+          <option value="Vue d'ensemble des lieux">Vue d'ensemble des lieux</option>
+          <option value="Vue des accès">Vue des accès</option>
+          <option value="Point d'impact / Dégradations">Point d'impact / Dégradations</option>
+          <option value="Vue rapprochée">Vue rapprochée</option>
+          <option value="Véhicule(s) impliqué(s)">Véhicule(s) impliqué(s)</option>
+          <option value="Traces / Indices relevés">Traces / Indices relevés</option>
+        </select>
         <input type="text" value="${escapeHtml(p.caption || '')}" placeholder="Légende cliché ${idx + 1}..." oninput="updatePlanchePhotoCaption('${p.id}', this.value)">
         <button type="button" class="btn btn-sm btn-danger" onclick="removePlanchePhoto('${p.id}')">Retirer</button>
       </div>
@@ -2365,6 +2900,9 @@
     if (tab) tab.classList.add('active');
 
     if (viewName === 'home') renderSavedList();
+    if (viewName === 'editor' && currentPV && currentPV.type === 'planche_photo') {
+      initPlancheMap();
+    }
     if (viewName === 'preview' && currentPV) {
       renderPVDocument(currentPV);
       if (currentPV.type !== 'planche_photo') {
@@ -2644,6 +3182,9 @@
     renderPhotoThumbnails('corps');
 
     updateFormVisibility();
+    if (data.type === 'planche_photo') {
+      initPlancheMap();
+    }
   }
 
   function onTypeEnqueteChange() {
