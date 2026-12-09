@@ -518,6 +518,21 @@
     padding-top: 1rem;
     border-top: 1px solid var(--border);
   }
+  .settings-actions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .settings-actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
   .preview-bottom-bar {
     max-width: 210mm;
     margin: 1rem auto 0 auto;
@@ -1178,7 +1193,7 @@
               </div>
               <div class="form-group">
                 <label for="pl-affaire">Affaire</label>
-                <input type="text" id="pl-affaire" placeholder="Ex : Dégradations">
+                <input type="text" id="pl-affaire" placeholder="Ex : ACCIDENT CORPOREL DE LA CIRCULATION ROUTIERE">
               </div>
             </div>
 
@@ -1199,7 +1214,7 @@
 
             <div class="form-row">
               <div class="form-group" style="grid-column: 1 / -1;">
-                <label for="pl-adresse">Adresse</label>
+                <label for="pl-adresse">Adresse (affaire)</label>
                 <div class="input-with-icon">
                   <input type="text" id="pl-adresse" placeholder="Ex : 12 rue de la Paix, LA ROCHE-SUR-YON">
                   <button type="button" class="btn btn-primary btn-sm" onclick="geocodePlancheAddress()">Localiser sur la carte</button>
@@ -1829,7 +1844,7 @@
   <section id="view-settings" class="view">
     <div class="card">
       <h2>Paramétrage du rédacteur et de l'unité</h2>
-      <p class="helper" style="margin-bottom:1rem;">Ces informations sont sauvegardées sur votre appareil et pré-remplissent automatiquement chaque nouveau procès-verbal.</p>
+      <p class="helper" style="margin-bottom:1rem;">Ces informations sont sauvegardées sur votre appareil et pré-remplissent automatiquement chaque nouveau procès-verbal. Vous pouvez exporter ou importer une sauvegarde JSON pour les retrouver sur un autre appareil, un autre navigateur ou après avoir vidé le cache.</p>
 
       <div class="form-row">
         <div class="form-group">
@@ -1878,9 +1893,17 @@
         <span class="helper">Cette liste alimentera le menu déroulant lors de l'avis à l'OPJ-TC ou gradé de permanence.</span>
       </div>
 
-      <div class="action-bar" style="flex-direction:column; align-items:flex-end;">
-        <button type="button" class="btn btn-primary" onclick="saveSettings()">Enregistrer les paramètres</button>
-        <button type="button" class="btn btn-danger" onclick="resetSettings()">Réinitialiser</button>
+      <input type="file" id="cfg-import-file" accept=".json,application/json" style="display:none;" onchange="importSettingsJSON(event)">
+
+      <div class="settings-actions-grid">
+        <div class="settings-actions-group">
+          <button type="button" class="btn" onclick="exportSettingsJSON()">Exporter sauvegarde JSON</button>
+          <button type="button" class="btn" onclick="triggerImportSettingsJSON()">Importer sauvegarde JSON</button>
+        </div>
+        <div class="settings-actions-group">
+          <button type="button" class="btn btn-primary" onclick="saveSettings()">Enregistrer les paramètres</button>
+          <button type="button" class="btn btn-danger" onclick="resetSettings()">Réinitialiser</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1961,6 +1984,20 @@
     }
   }
 
+  function collectSettingsFromForm() {
+    return {
+      grade: document.getElementById('cfg-grade').value.trim(),
+      prenom: document.getElementById('cfg-prenom').value.trim(),
+      nom: document.getElementById('cfg-nom').value.trim().toUpperCase(),
+      qualite: document.getElementById('cfg-qualite').value,
+      compagnie: document.getElementById('cfg-compagnie').value.trim(),
+      unite: document.getElementById('cfg-unite').value.trim(),
+      residence: document.getElementById('cfg-residence').value.trim(),
+      codeUnite: document.getElementById('cfg-code-unite').value.trim(),
+      unitesTC: document.getElementById('cfg-unites-tc').value
+    };
+  }
+
   function loadSettingsToForm() {
     const s = getSettings();
     document.getElementById('cfg-grade').value = s.grade;
@@ -1976,20 +2013,80 @@
   }
 
   function saveSettings() {
-    const s = {
-      grade: document.getElementById('cfg-grade').value.trim(),
-      prenom: document.getElementById('cfg-prenom').value.trim(),
-      nom: document.getElementById('cfg-nom').value.trim().toUpperCase(),
-      qualite: document.getElementById('cfg-qualite').value,
-      compagnie: document.getElementById('cfg-compagnie').value.trim(),
-      unite: document.getElementById('cfg-unite').value.trim(),
-      residence: document.getElementById('cfg-residence').value.trim(),
-      codeUnite: document.getElementById('cfg-code-unite').value.trim(),
-      unitesTC: document.getElementById('cfg-unites-tc').value
-    };
+    const s = collectSettingsFromForm();
     localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s));
     populateUnitesDropdown();
     alert('Paramètres enregistrés avec succès.');
+  }
+
+  function exportSettingsJSON() {
+    const currentSettings = collectSettingsFromForm();
+    const payload = {
+      app: 'LRPGN Mobilité',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      settings: currentSettings
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `lrpgn-mobilite-parametres-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function triggerImportSettingsJSON() {
+    const input = document.getElementById('cfg-import-file');
+    if (input) {
+      input.value = '';
+      input.click();
+    }
+  }
+
+  function importSettingsJSON(event) {
+    const file = (event.target.files || [])[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const rawSettings = (parsed && typeof parsed === 'object' && parsed.settings && typeof parsed.settings === 'object')
+          ? parsed.settings
+          : parsed;
+
+        if (!rawSettings || typeof rawSettings !== 'object') {
+          alert('Fichier JSON invalide : structure de paramètres non reconnue.');
+          return;
+        }
+
+        const merged = {
+          grade: typeof rawSettings.grade === 'string' ? rawSettings.grade.trim() : DEFAULT_SETTINGS.grade,
+          prenom: typeof rawSettings.prenom === 'string' ? rawSettings.prenom.trim() : DEFAULT_SETTINGS.prenom,
+          nom: typeof rawSettings.nom === 'string' ? rawSettings.nom.trim().toUpperCase() : DEFAULT_SETTINGS.nom,
+          qualite: rawSettings.qualite === 'Officier de Police Judiciaire'
+            ? 'Officier de Police Judiciaire'
+            : 'Agent de Police Judiciaire',
+          compagnie: typeof rawSettings.compagnie === 'string' ? rawSettings.compagnie.trim() : DEFAULT_SETTINGS.compagnie,
+          unite: typeof rawSettings.unite === 'string' ? rawSettings.unite.trim() : DEFAULT_SETTINGS.unite,
+          residence: typeof rawSettings.residence === 'string' ? rawSettings.residence.trim() : DEFAULT_SETTINGS.residence,
+          codeUnite: typeof rawSettings.codeUnite === 'string' ? rawSettings.codeUnite.trim() : DEFAULT_SETTINGS.codeUnite,
+          unitesTC: typeof rawSettings.unitesTC === 'string' ? rawSettings.unitesTC : DEFAULT_SETTINGS.unitesTC
+        };
+
+        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(merged));
+        loadSettingsToForm();
+        alert('Sauvegarde JSON importée et appliquée avec succès.');
+      } catch (err) {
+        console.error('Erreur import JSON :', err);
+        alert('Impossible de lire ce fichier JSON. Vérifiez qu\'il s\'agit bien d\'une sauvegarde valide.');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
   }
 
   function resetSettings() {
@@ -2250,7 +2347,7 @@
     const query = document.getElementById('pl-adresse').value.trim();
     const statusEl = document.getElementById('pl-map-status');
     if (!query) {
-      alert('Veuillez saisir une adresse ou commune dans le champ « Adresse ».');
+      alert('Veuillez saisir une adresse ou commune dans le champ « Adresse (affaire) ».');
       return;
     }
 
